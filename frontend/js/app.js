@@ -1,13 +1,12 @@
-const STORAGE_KEY = 'reborn_renew_entries';
-const APPSCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw1UefEJKUYTkntZo4RjtyZVx2rMxok-rFkWV2UgEZi8YIcCc_-tvd5lJ6BPUiW1ALr6w/exec';
-const GROUP_URL = 'https://chat.whatsapp.com/FK75LJTbMuVHjpwvbeCYvA?s=cl&p=i&mlu=4&ilr=4';
+// Paste your single deployed Google Apps Script Web App URL here:
+const APPSCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
 
 const monthNames = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"
 ];
 
-// Price chart directly from Reborn poster
+// Official Reborn Membership Rate Matrix
 const PRICING_TABLE = {
   "Gym only": {
     "Gents": { "1 month": 1200, "3 months": 3300, "6 months": 6000, "1 year": 10800 },
@@ -19,21 +18,31 @@ const PRICING_TABLE = {
   }
 };
 
-// Form elements
+// Mode switching elements
+const entryTypeSelect = document.getElementById('entryType');
+const generatorContainer = document.getElementById('generatorContainer');
+const formTitle = document.getElementById('formTitle');
+const gapStatusWrapper = document.getElementById('gapStatusWrapper');
+const gapStatusSelect = document.getElementById('gapStatus');
+
+// Form fields
+const unifiedForm = document.getElementById('unifiedForm');
+const appIdInput = document.getElementById('appId');
+const nameInput = document.getElementById('name');
 const packageSelect = document.getElementById('package');
 const categorySelect = document.getElementById('category');
 const durationSelect = document.getElementById('duration');
-const gapStatusSelect = document.getElementById('gapStatus');
-
+const startDateInput = document.getElementById('startDate');
 const packageFeesInput = document.getElementById('packageFees');
 const discountInput = document.getElementById('discount');
 const finalAmountInput = document.getElementById('finalAmount');
 const paymentModeSelect = document.getElementById('paymentMode');
+const createdBySelect = document.getElementById('createdBy');
 const splitSection = document.getElementById('splitSection');
 const cashAmountInput = document.getElementById('cashAmount');
 const onlineAmountInput = document.getElementById('onlineAmount');
 
-// Live preview indicators
+// Live summary labels
 const sumPackageFees = document.getElementById('sumPackageFees');
 const sumDiscount = document.getElementById('sumDiscount');
 const sumFinalAmount = document.getElementById('sumFinalAmount');
@@ -42,15 +51,35 @@ const sumOnline = document.getElementById('sumOnline');
 
 let isManualFinalAmount = false;
 
-// Auto-fill Package Fees based on Package + Category + Duration
+// 1. Switch Dedicated Form Based on Renew vs New
+entryTypeSelect.addEventListener('change', () => {
+  const mode = entryTypeSelect.value;
+  generatorContainer.style.display = 'block';
+  unifiedForm.reset();
+  splitSection.style.display = 'none';
+  isManualFinalAmount = false;
+  updateLiveSummary();
+
+  if (mode === 'New') {
+    formTitle.textContent = '✨ New Member Admission Form';
+    gapStatusWrapper.style.display = 'none';
+    gapStatusSelect.required = false;
+    gapStatusSelect.value = '';
+  } else {
+    formTitle.textContent = '🔄 Renew Member Form';
+    gapStatusWrapper.style.display = 'block';
+    gapStatusSelect.required = true;
+  }
+});
+
+// 2. Auto-Lookup Package Fees
 function autoFillPackageFees() {
   const pkg = packageSelect.value;
   const cat = categorySelect.value;
   const dur = durationSelect.value;
 
   if (pkg && cat && dur && PRICING_TABLE[pkg] && PRICING_TABLE[pkg][cat]) {
-    const fee = PRICING_TABLE[pkg][cat][dur] || 0;
-    packageFeesInput.value = fee;
+    packageFeesInput.value = PRICING_TABLE[pkg][cat][dur] || 0;
     isManualFinalAmount = false;
     recalculateFinalAmount();
   }
@@ -60,18 +89,7 @@ packageSelect.addEventListener('change', autoFillPackageFees);
 categorySelect.addEventListener('change', autoFillPackageFees);
 durationSelect.addEventListener('change', autoFillPackageFees);
 
-function getCleanEntries() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw || raw === '[]') return [];
-  try {
-    const list = JSON.parse(raw);
-    if (!Array.isArray(list)) return [];
-    return list.filter(item => item && item.name);
-  } catch (e) {
-    return [];
-  }
-}
-
+// 3. Date & Time Formatters
 function formatWordDate(dateString) {
   if (!dateString) return '';
   const parts = dateString.split('-');
@@ -94,6 +112,7 @@ function getFormattedTimestamp() {
   return `${day} ${month} ${year} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
 }
 
+// 4. Financial Calculations
 function recalculateFinalAmount() {
   const fees = parseFloat(packageFeesInput.value) || 0;
   const disc = parseFloat(discountInput.value) || 0;
@@ -162,21 +181,29 @@ function updateLiveSummary() {
   sumOnline.textContent = `₹${parseFloat(onlineAmountInput.value) || 0}`;
 }
 
-document.getElementById('resetBtn')?.addEventListener('click', () => {
-  document.getElementById('renewForm').reset();
+document.getElementById('resetBtn').addEventListener('click', () => {
+  unifiedForm.reset();
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   updateLiveSummary();
 });
 
+// 5. WhatsApp Message Formatter
 function buildSingleEntryMessage(item) {
-  let text = `🔄 *REBORN FITNESS CLUB - RENEW MEMBER ENTRY* 🔄\n`;
+  const isNew = item.entryType === 'New';
+  let text = isNew
+    ? `✨ *REBORN FITNESS CLUB - NEW ADMISSION ENTRY* ✨\n`
+    : `🔄 *REBORN FITNESS CLUB - RENEW MEMBER ENTRY* 🔄\n`;
+
   text += `━━━━━━━━━━━━━━━━━━━━━\n`;
+  text += `🆔 *App ID:* ${item.appId}\n`;
   text += `👤 *Member Name:* ${item.name.toUpperCase()}\n`;
   text += `📦 *Package:* ${item.package} (${item.category})\n`;
   text += `⏳ *Duration:* ${item.duration}\n`;
   text += `📅 *Start Date:* ${item.startDate}\n`;
-  text += `⏸️ *Gap Tha Ya Nhi:* ${item.gapStatus}\n`;
+  if (!isNew) {
+    text += `⏸️ *Gap Tha Ya Nhi:* ${item.gapStatus}\n`;
+  }
   text += `🏷️ *Package Fees:* ₹${item.packageFees}\n`;
   text += `🎁 *Discount:* ₹${item.discount}\n`;
   text += `💳 *Final Paid:* *₹${item.finalAmount}* (${item.paymentMode})\n`;
@@ -191,8 +218,15 @@ function buildSingleEntryMessage(item) {
   return text;
 }
 
-document.getElementById('renewForm').addEventListener('submit', function (e) {
+// 6. Submit Handler: Sync to Google Sheet + Open Pre-filled WhatsApp
+unifiedForm.addEventListener('submit', function (e) {
   e.preventDefault();
+
+  const entryType = entryTypeSelect.value;
+  if (!entryType) {
+    alert('Please select Renew or New Member first.');
+    return;
+  }
 
   const mode = paymentModeSelect.value;
   const finalAmount = parseFloat(finalAmountInput.value) || 0;
@@ -209,13 +243,14 @@ document.getElementById('renewForm').addEventListener('submit', function (e) {
   }
 
   const singleEntry = {
-    action: 'saveRenewEntry',
-    name: document.getElementById('name').value.trim(),
+    entryType: entryType, // 'Renew' or 'New'
+    appId: appIdInput.value.trim(),
+    name: nameInput.value.trim(),
     package: packageSelect.value,
     category: categorySelect.value,
     duration: durationSelect.value,
-    startDate: formatWordDate(document.getElementById('startDate').value),
-    gapStatus: gapStatusSelect.value,
+    startDate: formatWordDate(startDateInput.value),
+    gapStatus: entryType === 'Renew' ? gapStatusSelect.value : '',
     packageFees: parseFloat(packageFeesInput.value) || 0,
     discount: parseFloat(discountInput.value) || 0,
     finalAmount: finalAmount,
@@ -223,36 +258,24 @@ document.getElementById('renewForm').addEventListener('submit', function (e) {
     cashAmount: cash,
     onlineAmount: online,
     timestamp: getFormattedTimestamp(),
-    createdBy: document.getElementById('createdBy').value
+    createdBy: createdBySelect.value
   };
 
-  // 1. Message banao
-  const singleMessage = buildSingleEntryMessage(singleEntry);
-
-  // 2. Direct Clipboard par copy karo
-  // if (navigator.clipboard && navigator.clipboard.writeText) {
-  //   navigator.clipboard.writeText(singleMessage).catch(() => {});
-  // }
-
-   // 3. Direct Pre-filled WhatsApp Open (Box mein typed aayega)
-  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(singleMessage)}`;
-  window.open(whatsappUrl, '_blank');
-
-  // 4. Local storage update
-  const currentList = getCleanEntries();
-  currentList.push(singleEntry);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(currentList));
-
-  // 5. Google Sheets ko background mein send karo
+  // Send to Google Sheet
   fetch(APPSCRIPT_URL, {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(singleEntry)
-  }).catch(err => console.error('Sheet save error:', err));
+  }).catch(err => console.error('Sheet sync error:', err));
 
-  // 6. Form reset
-  this.reset();
+  // Open pre-filled WhatsApp message
+  const message = buildSingleEntryMessage(singleEntry);
+  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+  window.open(whatsappUrl, '_blank');
+
+  // Reset form while keeping selected entryType active
+  unifiedForm.reset();
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   updateLiveSummary();

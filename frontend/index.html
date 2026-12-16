@@ -3,55 +3,180 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reborn Fitness Club - Operations Hub</title>
+  <title>Reborn Fitness Club — Operations Generator</title>
   <link rel="stylesheet" href="css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="home-body">
-  <div class="home-wrapper">
-    <div class="header">
-      <img src="assets/logo.png" alt="Reborn Fitness Club Logo" class="logo" style="max-height: 85px;">
-      <h1 class="title">REBORN FITNESS CLUB</h1>
-      <p class="subtitle">Operations & Membership Portal</p>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <img src="assets/logo.png" alt="Reborn Fitness Club" style="height: 48px; width: auto; border-radius: 8px;">
+        <div>
+          <h1 style="margin: 0; font-size: 1.4rem;">REBORN FITNESS CLUB</h1>
+          <p style="margin: 2px 0 0; font-size: 0.85rem; opacity: 0.8;">Unified Membership & Renewal Portal</p>
+        </div>
+      </div>
+      <!-- Paste your single Google Sheet URL below -->
+      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" class="btn btn-secondary" style="text-decoration: none;">
+        📊 Open Master Sheet
+      </a>
+    </header>
+
+    <!-- Entry Mode Selector Card -->
+    <div class="card" style="margin-bottom: 20px; border-left: 4px solid #d90429;">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="entryType" style="font-size: 1rem; font-weight: 700; color: #ffffff;">
+          Select Entry Type (Renew / New Member) *
+        </label>
+        <select id="entryType" required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
+          <option value="" disabled selected>-- Choose Renew or New Member --</option>
+          <option value="Renew">🔄 Renew Member</option>
+          <option value="New">✨ New Member Admission</option>
+        </select>
+      </div>
     </div>
 
-    <div class="menu-grid">
-      <!-- 1. Renew Member Generator -->
-      <a href="renew-generator.html" class="menu-card">
-        <span class="card-icon">🔄</span>
-        <div class="card-text">
-          <h3>Renew Member</h3>
-          <p>Report Generator</p>
-        </div>
-      </a>
+    <!-- Dedicated Generator Form (Hidden until Renew or New is picked) -->
+    <div id="generatorContainer" class="card" style="display: none;">
+      <h2 id="formTitle" style="margin-top: 0; margin-bottom: 20px; font-size: 1.25rem; color: #ff4d4d;">
+        Membership Entry
+      </h2>
 
-      <!-- 2. New Member Generator -->
-      <a href="new-generator.html" class="menu-card">
-        <span class="card-icon">✨</span>
-        <div class="card-text">
-          <h3>New Member</h3>
-          <p>Report Generator</p>
+      <form id="unifiedForm">
+        <!-- Row 1: App ID (Compulsory) & Member Name -->
+        <div class="form-row">
+          <div class="form-group" style="max-width: 180px;">
+            <label for="appId">App ID *</label>
+            <input type="text" id="appId" required placeholder="e.g. RB-104">
+          </div>
+          <div class="form-group">
+            <label for="name">Member Name *</label>
+            <input type="text" id="name" required placeholder="Enter full name">
+          </div>
         </div>
-      </a>
 
-      <!-- 3. View Renew Sheet -->
-      <a href="https://docs.google.com/spreadsheets/d/18N5sUidC148EUs3V3q64TInZDBxF0Pt3JbyJL6O5G3A/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="menu-card">
-        <span class="card-icon">📋</span>
-        <div class="card-text">
-          <h3>View Renew Report</h3>
-          <p>Open Google Sheet ↗</p>
+        <!-- Row 2: Package & Category -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="package">Package *</label>
+            <select id="package" required>
+              <option value="" disabled selected>Select Package</option>
+              <option value="Gym only">Gym only</option>
+              <option value="Cardio + Gym">Cardio + Gym</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category">Category *</label>
+            <select id="category" required>
+              <option value="" disabled selected>Select Category</option>
+              <option value="Gents">Gents</option>
+              <option value="Women & Children">Women & Children</option>
+            </select>
+          </div>
         </div>
-      </a>
 
-      <!-- 4. View New Member Sheet -->
-      <a href="https://docs.google.com/spreadsheets/d/1Bxs0GPR1C8vC_RkyQnW_yb78ugLtBcK-QB5PxpF3ruU/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="menu-card">
-        <span class="card-icon">📊</span>
-        <div class="card-text">
-          <h3>View New Member Report</h3>
-          <p>Open Google Sheet ↗</p>
+        <!-- Row 3: Duration, Start Date & Gap Status (Renew only) -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="duration">Duration *</label>
+            <select id="duration" required>
+              <option value="" disabled selected>Select Duration</option>
+              <option value="1 month">1 month</option>
+              <option value="3 months">3 months</option>
+              <option value="6 months">6 months</option>
+              <option value="1 year">1 year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="startDate">Start Date *</label>
+            <input type="date" id="startDate" required>
+          </div>
+          <div class="form-group" id="gapStatusWrapper">
+            <label for="gapStatus">Gap Tha Ya Nhi *</label>
+            <select id="gapStatus" required>
+              <option value="" disabled selected>Select</option>
+              <option value="Ha">Ha</option>
+              <option value="Nhi">Nhi</option>
+            </select>
+          </div>
         </div>
-      </a>
+
+        <!-- Row 4: Auto Fees, Discount & Final Paid -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="packageFees">Package Fees (₹) *</label>
+            <input type="number" id="packageFees" required min="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="discount">Discount (₹)</label>
+            <input type="number" id="discount" min="0" value="0" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="finalAmount">Final Paid (₹) *</label>
+            <input type="number" id="finalAmount" required min="0" placeholder="0">
+          </div>
+        </div>
+
+        <!-- Row 5: Payment Mode & Entry Done By -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="paymentMode">Payment Mode *</label>
+            <select id="paymentMode" required>
+              <option value="" disabled selected>Select Payment Mode</option>
+              <option value="Cash">Cash</option>
+              <option value="Online">Online</option>
+              <option value="Cash + Online">Cash + Online</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="createdBy">Entry Done By *</label>
+            <select id="createdBy" required>
+              <option value="" disabled selected>Select Staff</option>
+              <option value="Shravan">Shravan</option>
+              <option value="Gopi">Gopi</option>
+              <option value="Ankit">Ankit</option>
+              <option value="Rutvik">Rutvik</option>
+              <option value="Suhani">Suhani</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Split Payment Section -->
+        <div id="splitSection" class="form-row" style="display: none; background: rgba(255,255,255,0.04); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="cashAmount">Cash Amount (₹)</label>
+            <input type="number" id="cashAmount" min="0" value="0">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="onlineAmount">Online Amount (₹)</label>
+            <input type="number" id="onlineAmount" min="0" value="0">
+          </div>
+        </div>
+
+        <!-- Live Calculation Summary Box -->
+        <div class="summary-box" style="background: rgba(217, 4, 41, 0.1); border: 1px solid rgba(217, 4, 41, 0.3); border-radius: 8px; padding: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
+          <span>Fees: <strong id="sumPackageFees">₹0</strong></span>
+          <span>Discount: <strong id="sumDiscount">₹0</strong></span>
+          <span>Final Paid: <strong id="sumFinalAmount" style="color: #4ade80;">₹0</strong></span>
+          <span>Cash: <strong id="sumCash">₹0</strong></span>
+          <span>Online: <strong id="sumOnline">₹0</strong></span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="form-actions" style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="submit" id="saveBtn" class="btn btn-whatsapp" style="width: 100%; font-size: 1rem; padding: 14px;">
+            💾 Save Entry & Open WhatsApp
+          </button>
+          <button type="button" id="resetBtn" class="btn btn-secondary" style="width: 100%;">
+            Clear Form
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
