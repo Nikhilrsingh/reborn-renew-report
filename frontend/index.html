@@ -10,6 +10,7 @@
 <body>
   <div class="container">
     <!-- Top Header -->
+        <!-- Top Header (with Open Master Sheet neatly on the right) -->
     <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
       <div style="display: flex; align-items: center; gap: 14px;">
         <img src="assets/logo.png" alt="Reborn Fitness Club" style="height: 48px; width: auto; border-radius: 8px;">
@@ -18,7 +19,11 @@
           <p style="margin: 2px 0 0; font-size: 0.85rem; opacity: 0.8;">Unified Membership & Renewal Portal</p>
         </div>
       </div>
+      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration: none;">
+        📊 Open Master Sheet
+      </a>
     </header>
+
 
     <!-- Entry Mode Selector Card -->
     <div class="card" style="margin: 20px; border-left: 4px solid #d90429;">
@@ -34,19 +39,35 @@
         
       </div>
     </div>
-    <div required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
-      <a required style=" font-size: 15px; background-color: #000000; color: #06e42b; text-decoration: none; border: 1px solid #ffffff;" href="https://ramp5.ndforce.com/qrhome?company=U2FsdGVkX19JPM8rry1VuaYTUeUc08fo5NQ8Ltotg8%2BP5bXAWIZe7Kl8K8F6HrccIrL5H3ks23x2r%2FIW%2FwwllJ1%2BFCEh8H2cjeIR%2FVSctqU%3D">👉Click To Open App Portal- For Adding New Member</a>
-    </div>
-    
-    <div required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
-      <a required style=" font-size: 15px; text-decoration: none;" >Or Scan This QrCode👇</a>
-    </div>
-    <img required style="width: 350px; margin: 20px;" src="./assets/add_member.jpeg" alt="">
 
-     <!-- Paste your single Google Sheet URL below -->
-      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" class="btn btn-secondary" style="text-decoration: none;">
-        📊 Open Master Sheet
-      </a>
+        <!-- Clean App Portal & QR Code Card -->
+    <div class="card" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; border: 1px solid rgba(255, 255, 255, 0.1);">
+      <div style="flex: 1; min-width: 240px;">
+        <h3 style="margin: 0 0 6px; font-size: 1.05rem; color: #ffffff;">
+          Add Member in App Portal
+        </h3>
+        <p style="margin: 0 0 14px; font-size: 0.88rem; color: rgba(255, 255, 255, 0.65); line-height: 1.5;">
+          Open the NDForce portal directly on this device, or scan the QR code from a phone to add a new member and get their App ID.
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="https://ramp5.ndforce.com/qrhome?company=U2FsdGVkX19JPM8rry1VuaYTUeUc08fo5NQ8Ltotg8%2BP5bXAWIZe7Kl8K8F6HrccIrL5H3ks23x2r%2FIW%2FwwllJ1%2BFCEh8H2cjeIR%2FVSctqU%3D"
+             target="_blank"
+             rel="noopener noreferrer"
+             style="display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; background: #16a34a; color: #ffffff; text-decoration: none; font-size: 0.92rem; font-weight: 600; border-radius: 8px;">
+            👉 Open App Portal (Add Member)
+          </a>
+        </div>
+      </div>
+
+      <!-- Compact Framed QR Code -->
+      <div style="text-align: center; background: #ffffff; padding: 10px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.35);">
+        <img src="./assets/add_member.jpeg" alt="Scan QR Code to add member" style="width: 145px; height: 145px; display: block; object-fit: contain;">
+        <span style="display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: #111111; letter-spacing: 0.3px;">
+          SCAN TO OPEN PORTAL
+        </span>
+      </div>
+    </div>
+
 
     <!-- Dedicated Generator Form (Hidden until Renew or New is picked) -->
     <div id="generatorContainer" class="card" style="display: none;">
