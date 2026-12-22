@@ -18,14 +18,10 @@
           <p style="margin: 2px 0 0; font-size: 0.85rem; opacity: 0.8;">Unified Membership & Renewal Portal</p>
         </div>
       </div>
-      <!-- Paste your single Google Sheet URL below -->
-      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" class="btn btn-secondary" style="text-decoration: none;">
-        📊 Open Master Sheet
-      </a>
     </header>
 
     <!-- Entry Mode Selector Card -->
-    <div class="card" style="margin-bottom: 20px; border-left: 4px solid #d90429;">
+    <div class="card" style="margin: 20px; border-left: 4px solid #d90429;">
       <div class="form-group" style="margin-bottom: 0;">
         <label for="entryType" style="font-size: 1rem; font-weight: 700; color: #ffffff;">
           Select Entry Type (Renew / New Member) *
@@ -35,8 +31,22 @@
           <option value="Renew">🔄 Renew Member</option>
           <option value="New">✨ New Member Admission</option>
         </select>
+        
       </div>
     </div>
+    <div required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
+      <a required style=" font-size: 15px; background-color: #000000; color: #06e42b; text-decoration: none; border: 1px solid #ffffff;" href="https://ramp5.ndforce.com/qrhome?company=U2FsdGVkX19JPM8rry1VuaYTUeUc08fo5NQ8Ltotg8%2BP5bXAWIZe7Kl8K8F6HrccIrL5H3ks23x2r%2FIW%2FwwllJ1%2BFCEh8H2cjeIR%2FVSctqU%3D">👉Click To Open App Portal- For Adding New Member</a>
+    </div>
+    
+    <div required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
+      <a required style=" font-size: 15px; text-decoration: none;" >Or Scan This QrCode👇</a>
+    </div>
+    <img required style="width: 350px; margin: 20px;" src="./assets/add_member.jpeg" alt="">
+
+     <!-- Paste your single Google Sheet URL below -->
+      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" class="btn btn-secondary" style="text-decoration: none;">
+        📊 Open Master Sheet
+      </a>
 
     <!-- Dedicated Generator Form (Hidden until Renew or New is picked) -->
     <div id="generatorContainer" class="card" style="display: none;">
