@@ -33,6 +33,8 @@ const packageSelect = document.getElementById('package');
 const categorySelect = document.getElementById('category');
 const durationSelect = document.getElementById('duration');
 const startDateInput = document.getElementById('startDate');
+const offerSelect = document.getElementById('offerSelect');
+const offerHint = document.getElementById('offerHint');
 const packageFeesInput = document.getElementById('packageFees');
 const discountInput = document.getElementById('discount');
 const finalAmountInput = document.getElementById('finalAmount');
@@ -50,6 +52,73 @@ const sumCash = document.getElementById('sumCash');
 const sumOnline = document.getElementById('sumOnline');
 
 let isManualFinalAmount = false;
+let allActiveOffers = [];
+
+// 0. Load Active Offers from Google Sheet on page load
+async function loadActiveOffers() {
+  if (!APPSCRIPT_URL || APPSCRIPT_URL.includes('YOUR_DEPLOYED')) return;
+  try {
+    const res = await fetch(`${APPSCRIPT_URL}?action=getOffers`);
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.offers)) {
+      allActiveOffers = json.offers;
+      populateOffersDropdown(entryTypeSelect.value);
+    }
+  } catch (err) {
+    console.warn('Could not load offers:', err);
+  }
+}
+
+function populateOffersDropdown(entryType) {
+  offerSelect.innerHTML = '<option value="">No Offer</option>';
+  offerHint.textContent = '';
+
+  const filtered = allActiveOffers.filter(o => {
+    if (!entryType) return true;
+    const scope = (o.appliesTo || 'All').toLowerCase();
+    return scope === 'all' || scope === entryType.toLowerCase();
+  });
+
+  filtered.forEach((o, idx) => {
+    const label = o.type.includes('%')
+      ? `${o.name} (${o.value}% OFF)`
+      : `${o.name} (₹${o.value} OFF)`;
+    const opt = document.createElement('option');
+    opt.value = o.name;
+    opt.textContent = label;
+    opt.dataset.type = o.type;
+    opt.dataset.value = o.value;
+    offerSelect.appendChild(opt);
+  });
+}
+
+function applySelectedOffer() {
+  const selectedOpt = offerSelect.options[offerSelect.selectedIndex];
+  const fees = parseFloat(packageFeesInput.value) || 0;
+
+  if (!selectedOpt || !selectedOpt.value) {
+    offerHint.textContent = '';
+    return;
+  }
+
+  const type = selectedOpt.dataset.type || '';
+  const val = parseFloat(selectedOpt.dataset.value) || 0;
+  let computedDiscount = 0;
+
+  if (type.includes('%')) {
+    computedDiscount = Math.round((fees * val) / 100);
+    offerHint.textContent = `Applied: ${val}% off ₹${fees} = ₹${computedDiscount} discount`;
+  } else {
+    computedDiscount = Math.min(val, fees);
+    offerHint.textContent = `Applied: Flat ₹${computedDiscount} discount`;
+  }
+
+  discountInput.value = computedDiscount;
+  isManualFinalAmount = false;
+  recalculateFinalAmount();
+}
+
+offerSelect.addEventListener('change', applySelectedOffer);
 
 // 1. Switch Dedicated Form Based on Renew vs New
 entryTypeSelect.addEventListener('change', () => {
@@ -58,6 +127,7 @@ entryTypeSelect.addEventListener('change', () => {
   unifiedForm.reset();
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
+  populateOffersDropdown(mode);
   updateLiveSummary();
 
   if (mode === 'New') {
@@ -72,7 +142,7 @@ entryTypeSelect.addEventListener('change', () => {
   }
 });
 
-// 2. Auto-Lookup Package Fees
+// 2. Auto-Lookup Package Fees (and re-apply offer if one is selected)
 function autoFillPackageFees() {
   const pkg = packageSelect.value;
   const cat = categorySelect.value;
@@ -81,7 +151,11 @@ function autoFillPackageFees() {
   if (pkg && cat && dur && PRICING_TABLE[pkg] && PRICING_TABLE[pkg][cat]) {
     packageFeesInput.value = PRICING_TABLE[pkg][cat][dur] || 0;
     isManualFinalAmount = false;
-    recalculateFinalAmount();
+    if (offerSelect.value) {
+      applySelectedOffer();
+    } else {
+      recalculateFinalAmount();
+    }
   }
 }
 
@@ -126,10 +200,18 @@ function recalculateFinalAmount() {
 
 packageFeesInput.addEventListener('input', () => {
   isManualFinalAmount = false;
-  recalculateFinalAmount();
+  if (offerSelect.value) {
+    applySelectedOffer();
+  } else {
+    recalculateFinalAmount();
+  }
 });
 
 discountInput.addEventListener('input', () => {
+  // Manual edit clears automatic offer hint so tracking stays accurate
+  if (offerSelect.value) {
+    offerHint.textContent = 'Custom discount edited manually';
+  }
   isManualFinalAmount = false;
   recalculateFinalAmount();
 });
@@ -183,6 +265,7 @@ function updateLiveSummary() {
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   unifiedForm.reset();
+  offerHint.textContent = '';
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   updateLiveSummary();
@@ -205,6 +288,9 @@ function buildSingleEntryMessage(item) {
     text += `⏸️ *Gap Tha Ya Nhi:* ${item.gapStatus}\n`;
   }
   text += `🏷️ *Package Fees:* ₹${item.packageFees}\n`;
+  if (item.offerApplied && item.offerApplied !== 'None') {
+    text += `🎉 *Offer Applied:* ${item.offerApplied}\n`;
+  }
   text += `🎁 *Discount:* ₹${item.discount}\n`;
   text += `💳 *Final Paid:* *₹${item.finalAmount}* (${item.paymentMode})\n`;
   if (item.paymentMode === 'Cash + Online') {
@@ -243,7 +329,7 @@ unifiedForm.addEventListener('submit', function (e) {
   }
 
   const singleEntry = {
-    entryType: entryType, // 'Renew' or 'New'
+    entryType: entryType,
     appId: appIdInput.value.trim(),
     name: nameInput.value.trim(),
     package: packageSelect.value,
@@ -252,6 +338,7 @@ unifiedForm.addEventListener('submit', function (e) {
     startDate: formatWordDate(startDateInput.value),
     gapStatus: entryType === 'Renew' ? gapStatusSelect.value : '',
     packageFees: parseFloat(packageFeesInput.value) || 0,
+    offerApplied: offerSelect.value || 'None',
     discount: parseFloat(discountInput.value) || 0,
     finalAmount: finalAmount,
     paymentMode: mode,
@@ -261,7 +348,6 @@ unifiedForm.addEventListener('submit', function (e) {
     createdBy: createdBySelect.value
   };
 
-  // Send to Google Sheet
   fetch(APPSCRIPT_URL, {
     method: 'POST',
     mode: 'no-cors',
@@ -269,14 +355,16 @@ unifiedForm.addEventListener('submit', function (e) {
     body: JSON.stringify(singleEntry)
   }).catch(err => console.error('Sheet sync error:', err));
 
-  // Open pre-filled WhatsApp message
   const message = buildSingleEntryMessage(singleEntry);
   const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
   window.open(whatsappUrl, '_blank');
 
-  // Reset form while keeping selected entryType active
   unifiedForm.reset();
+  offerHint.textContent = '';
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   updateLiveSummary();
 });
+
+// Load offers automatically on startup
+loadActiveOffers();
