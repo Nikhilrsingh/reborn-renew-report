@@ -28,7 +28,9 @@ const gapStatusSelect = document.getElementById('gapStatus');
 // Form fields
 const unifiedForm = document.getElementById('unifiedForm');
 const appIdInput = document.getElementById('appId');
+const appIdStatus = document.getElementById('appIdStatus');
 const nameInput = document.getElementById('name');
+const emailInput = document.getElementById('email');
 const packageSelect = document.getElementById('package');
 const categorySelect = document.getElementById('category');
 const durationSelect = document.getElementById('duration');
@@ -54,7 +56,50 @@ const sumOnline = document.getElementById('sumOnline');
 let isManualFinalAmount = false;
 let allActiveOffers = [];
 
-// 0. Load Active Offers from Google Sheet on page load
+// Helper: case-insensitive match supporting 'All' wildcard
+function matchesFilter(offerValue, selectedValue) {
+  const oVal = String(offerValue || 'All').trim().toLowerCase();
+  if (oVal === 'all' || oVal === '') return true;
+  if (!selectedValue) return false;
+  return oVal === String(selectedValue).trim().toLowerCase();
+}
+
+// 0. Auto-fill Member Name, Email, Package & Category by App ID
+async function lookupMemberByAppId() {
+  const id = appIdInput.value.trim();
+  if (!id || !APPSCRIPT_URL || APPSCRIPT_URL.includes('YOUR_DEPLOYED')) {
+    appIdStatus.textContent = '';
+    return;
+  }
+
+  appIdStatus.textContent = 'Checking...';
+  appIdStatus.style.color = '#9ca3af';
+
+  try {
+    const res = await fetch(`${APPSCRIPT_URL}?action=getMember&appId=${encodeURIComponent(id)}`);
+    const json = await res.json();
+
+    if (json.status === 'found' && json.member) {
+      if (json.member.name) nameInput.value = json.member.name;
+      if (json.member.email) emailInput.value = json.member.email;
+      if (json.member.category) categorySelect.value = json.member.category;
+      if (json.member.package) packageSelect.value = json.member.package;
+      appIdStatus.textContent = `✓ Found: ${json.member.name}`;
+      appIdStatus.style.color = '#4ade80';
+      autoFillPackageFees();
+    } else {
+      appIdStatus.textContent = 'New App ID';
+      appIdStatus.style.color = '#fbbf24';
+    }
+  } catch (err) {
+    appIdStatus.textContent = '';
+  }
+}
+
+appIdInput.addEventListener('blur', lookupMemberByAppId);
+appIdInput.addEventListener('change', lookupMemberByAppId);
+
+// 1. Load Active Offers from Google Sheet on page load
 async function loadActiveOffers() {
   if (!APPSCRIPT_URL || APPSCRIPT_URL.includes('YOUR_DEPLOYED')) return;
   try {
@@ -62,24 +107,31 @@ async function loadActiveOffers() {
     const json = await res.json();
     if (json.status === 'success' && Array.isArray(json.offers)) {
       allActiveOffers = json.offers;
-      populateOffersDropdown(entryTypeSelect.value);
+      populateOffersDropdown();
     }
   } catch (err) {
     console.warn('Could not load offers:', err);
   }
 }
 
-function populateOffersDropdown(entryType) {
+function populateOffersDropdown() {
+  const entryType = entryTypeSelect.value;
+  const pkg = packageSelect.value;
+  const cat = categorySelect.value;
+  const dur = durationSelect.value;
+
+  const previousOffer = offerSelect.value;
   offerSelect.innerHTML = '<option value="">No Offer</option>';
   offerHint.textContent = '';
 
-  const filtered = allActiveOffers.filter(o => {
-    if (!entryType) return true;
-    const scope = (o.appliesTo || 'All').toLowerCase();
-    return scope === 'all' || scope === entryType.toLowerCase();
-  });
+  const filtered = allActiveOffers.filter(o =>
+    matchesFilter(o.appliesTo, entryType) &&
+    matchesFilter(o.package, pkg) &&
+    matchesFilter(o.category, cat) &&
+    matchesFilter(o.duration, dur)
+  );
 
-  filtered.forEach((o, idx) => {
+  filtered.forEach(o => {
     const label = o.type.includes('%')
       ? `${o.name} (${o.value}% OFF)`
       : `${o.name} (₹${o.value} OFF)`;
@@ -90,6 +142,18 @@ function populateOffersDropdown(entryType) {
     opt.dataset.value = o.value;
     offerSelect.appendChild(opt);
   });
+
+  const stillValid = Array.from(offerSelect.options).some(opt => opt.value === previousOffer && previousOffer !== '');
+  if (stillValid) {
+    offerSelect.value = previousOffer;
+    applySelectedOffer();
+  } else {
+    offerSelect.value = '';
+    if (previousOffer) {
+      discountInput.value = 0;
+      recalculateFinalAmount();
+    }
+  }
 }
 
 function applySelectedOffer() {
@@ -98,6 +162,9 @@ function applySelectedOffer() {
 
   if (!selectedOpt || !selectedOpt.value) {
     offerHint.textContent = '';
+    discountInput.value = 0;
+    isManualFinalAmount = false;
+    recalculateFinalAmount();
     return;
   }
 
@@ -120,14 +187,15 @@ function applySelectedOffer() {
 
 offerSelect.addEventListener('change', applySelectedOffer);
 
-// 1. Switch Dedicated Form Based on Renew vs New
+// 2. Switch Dedicated Form Based on Renew vs New
 entryTypeSelect.addEventListener('change', () => {
   const mode = entryTypeSelect.value;
   generatorContainer.style.display = 'block';
   unifiedForm.reset();
+  appIdStatus.textContent = '';
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
-  populateOffersDropdown(mode);
+  populateOffersDropdown();
   updateLiveSummary();
 
   if (mode === 'New') {
@@ -142,7 +210,7 @@ entryTypeSelect.addEventListener('change', () => {
   }
 });
 
-// 2. Auto-Lookup Package Fees (and re-apply offer if one is selected)
+// 3. Auto-Lookup Package Fees & Re-filter Offers
 function autoFillPackageFees() {
   const pkg = packageSelect.value;
   const cat = categorySelect.value;
@@ -151,19 +219,16 @@ function autoFillPackageFees() {
   if (pkg && cat && dur && PRICING_TABLE[pkg] && PRICING_TABLE[pkg][cat]) {
     packageFeesInput.value = PRICING_TABLE[pkg][cat][dur] || 0;
     isManualFinalAmount = false;
-    if (offerSelect.value) {
-      applySelectedOffer();
-    } else {
-      recalculateFinalAmount();
-    }
+    recalculateFinalAmount();
   }
+  populateOffersDropdown();
 }
 
 packageSelect.addEventListener('change', autoFillPackageFees);
 categorySelect.addEventListener('change', autoFillPackageFees);
 durationSelect.addEventListener('change', autoFillPackageFees);
 
-// 3. Date & Time Formatters
+// 4. Date & Time Formatters
 function formatWordDate(dateString) {
   if (!dateString) return '';
   const parts = dateString.split('-');
@@ -186,7 +251,7 @@ function getFormattedTimestamp() {
   return `${day} ${month} ${year} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
 }
 
-// 4. Financial Calculations
+// 5. Financial Calculations
 function recalculateFinalAmount() {
   const fees = parseFloat(packageFeesInput.value) || 0;
   const disc = parseFloat(discountInput.value) || 0;
@@ -208,7 +273,6 @@ packageFeesInput.addEventListener('input', () => {
 });
 
 discountInput.addEventListener('input', () => {
-  // Manual edit clears automatic offer hint so tracking stays accurate
   if (offerSelect.value) {
     offerHint.textContent = 'Custom discount edited manually';
   }
@@ -265,13 +329,15 @@ function updateLiveSummary() {
 
 document.getElementById('resetBtn').addEventListener('click', () => {
   unifiedForm.reset();
+  appIdStatus.textContent = '';
   offerHint.textContent = '';
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
+  populateOffersDropdown();
   updateLiveSummary();
 });
 
-// 5. WhatsApp Message Formatter
+// 6. WhatsApp Message Formatter
 function buildSingleEntryMessage(item) {
   const isNew = item.entryType === 'New';
   let text = isNew
@@ -281,6 +347,7 @@ function buildSingleEntryMessage(item) {
   text += `━━━━━━━━━━━━━━━━━━━━━\n`;
   text += `🆔 *App ID:* ${item.appId}\n`;
   text += `👤 *Member Name:* ${item.name.toUpperCase()}\n`;
+  text += `📧 *Email:* ${item.email}\n`;
   text += `📦 *Package:* ${item.package} (${item.category})\n`;
   text += `⏳ *Duration:* ${item.duration}\n`;
   text += `📅 *Start Date:* ${item.startDate}\n`;
@@ -304,7 +371,7 @@ function buildSingleEntryMessage(item) {
   return text;
 }
 
-// 6. Submit Handler: Sync to Google Sheet + Open Pre-filled WhatsApp
+// 7. Submit Handler: Sync to Google Sheet + Send Invoice Email + Open Pre-filled WhatsApp
 unifiedForm.addEventListener('submit', function (e) {
   e.preventDefault();
 
@@ -332,6 +399,7 @@ unifiedForm.addEventListener('submit', function (e) {
     entryType: entryType,
     appId: appIdInput.value.trim(),
     name: nameInput.value.trim(),
+    email: emailInput.value.trim(),
     package: packageSelect.value,
     category: categorySelect.value,
     duration: durationSelect.value,
@@ -360,9 +428,11 @@ unifiedForm.addEventListener('submit', function (e) {
   window.open(whatsappUrl, '_blank');
 
   unifiedForm.reset();
+  appIdStatus.textContent = '';
   offerHint.textContent = '';
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
+  populateOffersDropdown();
   updateLiveSummary();
 });
 
