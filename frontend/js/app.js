@@ -79,7 +79,7 @@ async function lookupMemberByAppId() {
     const res = await fetch(`${APPSCRIPT_URL}?action=getMember&appId=${encodeURIComponent(id)}`);
     const json = await res.json();
 
-    if (json.status === 'found' && json.member) {
+    if ((json.status === 'found' || json.status === 'success') && json.member) {
       if (json.member.name) nameInput.value = json.member.name;
       if (json.member.email) emailInput.value = json.member.email;
       if (json.member.category) categorySelect.value = json.member.category;
