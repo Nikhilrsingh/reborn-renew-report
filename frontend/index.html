@@ -3,31 +3,167 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reborn Fitness Club — Operations Generator</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>Reborn Fitness Club — Operations Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #09090b;
+      color: #f4f4f5;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+    }
+    .container { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Header */
+    .app-header {
+      background: #141418;
+      border: 1px solid #27272a;
+      border-top: 3px solid #d90429;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 48px; width: 48px; border-radius: 10px; object-fit: cover; border: 1px solid #27272a; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.6px; color: #ffffff; }
+    .brand p { font-size: 0.8rem; color: #a1a1aa; margin-top: 2px; }
+
+    /* Cards */
+    .card {
+      background: #141418;
+      border: 1px solid #27272a;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .card-accent { border-left: 4px solid #d90429; }
+
+    /* QR Banner */
+    .qr-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      border: 1px solid rgba(217, 4, 41, 0.35);
+    }
+    .qr-text { flex: 1; min-width: 240px; }
+    .qr-text h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; color: #ffffff; }
+    .qr-text p { font-size: 0.85rem; color: #a1a1aa; line-height: 1.5; margin-bottom: 14px; }
+    .qr-box { background: #ffffff; padding: 10px; border-radius: 10px; text-align: center; }
+    .qr-box img { width: 124px; height: 124px; display: block; }
+    .qr-box span { display: block; margin-top: 6px; font-size: 0.68rem; font-weight: 800; color: #09090b; letter-spacing: 0.6px; }
+
+    /* Forms & Responsive Grids */
+    .form-title { font-size: 1.2rem; font-weight: 700; color: #ff4d6d; margin-bottom: 18px; }
+    .grid { display: grid; gap: 14px; margin-bottom: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-id-name { grid-template-columns: 170px 1fr; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.82rem; font-weight: 600; color: #d4d4d8; }
+    input, select {
+      width: 100%;
+      background: #09090b;
+      border: 1px solid #3f3f46;
+      border-radius: 9px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: #d90429; }
+    input[readonly] { background: #1c1c22; color: #fbbf24; font-weight: 600; }
+    small { font-size: 0.75rem; min-height: 14px; }
+
+    /* Split box */
+    .split-box {
+      display: none;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed #3f3f46;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Live Summary */
+    .summary-box {
+      background: rgba(217, 4, 41, 0.08);
+      border: 1px solid rgba(217, 4, 41, 0.35);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .summary-item { display: flex; flex-direction: column; gap: 2px; }
+    .summary-item span { color: #a1a1aa; font-size: 0.74rem; }
+    .summary-item strong { font-size: 0.98rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #d90429; color: #ffffff; }
+    .btn-whatsapp { background: #16a34a; color: #ffffff; width: 100%; padding: 14px; font-size: 1rem; }
+    .btn-secondary { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; }
+    .btn-full { width: 100%; }
+    .form-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Mobile Responsive */
+    @media (max-width: 720px) {
+      body { padding: 12px 10px 36px; }
+      .card { padding: 16px; }
+      .grid-2, .grid-3, .grid-4, .grid-id-name { grid-template-columns: 1fr; }
+      .qr-card { flex-direction: column; align-items: flex-start; }
+      .qr-box { align-self: center; }
+    }
+  </style>
 </head>
 <body>
   <div class="container">
-    <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <img src="assets/logo.png" alt="Reborn Fitness Club" style="height: 48px; width: auto; border-radius: 8px;">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="assets/logo.png" alt="Reborn Fitness Club">
         <div>
-          <h1 style="margin: 0; font-size: 1.4rem;">REBORN FITNESS</h1>
-          <p style="margin: 2px 0 0; font-size: 0.85rem; opacity: 0.8;">Unified Membership & Renewal Portal</p>
+          <h1>REBORN FITNESS</h1>
+          <p>Unified Membership &amp; Renewal Portal</p>
         </div>
       </div>
-      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration: none;">
+      <a href="https://docs.google.com/spreadsheets/d/1uPXzjmmqOmop_HTX02Jn0FdA-E1_5DS_b6z4SwSEi2U/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
         📊 Open Master Sheet
       </a>
     </header>
 
-    <div class="card" style="margin: 20px; border-left: 4px solid #d90429;">
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="entryType" style="font-size: 1rem; font-weight: 700; color: #ffffff;">
-          Select Entry Type (Renew / New Member) *
-        </label>
-        <select id="entryType" required style="font-size: 1rem; font-weight: 600; margin-top: 8px;">
+    <!-- Mode Selector -->
+    <div class="card card-accent">
+      <div class="form-group">
+        <label for="entryType" style="font-size: 0.96rem; color: #ffffff;">Select Entry Type (Renew / New Member) *</label>
+        <select id="entryType" required style="font-size: 0.98rem; font-weight: 600;">
           <option value="" disabled selected>-- Choose Renew or New Member --</option>
           <option value="Renew">🔄 Renew Member</option>
           <option value="New">✨ New Member Admission</option>
@@ -35,31 +171,31 @@
       </div>
     </div>
 
-    <div style="background: #141418; border: 1px solid rgba(217, 4, 41, 0.35); border-radius: 14px; padding: 20px; margin: 0 20px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
-      <div style="flex: 1; min-width: 220px;">
-        <h3 style="color: #ffffff; font-size: 1.05rem; margin-bottom: 6px; font-weight: 700;">New Member Registration</h3>
-        <p style="color: #a1a1aa; font-size: 0.85rem; line-height: 1.5; margin-bottom: 14px;">
-          Open the registration form directly on this device, or scan the QR code from a phone to add a new member and generate their App ID.
-        </p>
-        <a href="https://nikhilrsingh.github.io/reborn-renew-report/register.html" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #d90429; color: #ffffff; text-decoration: none; padding: 11px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;">
+    <!-- Self Registration QR Banner -->
+    <div class="card qr-card">
+      <div class="qr-text">
+        <h3>New Member Registration</h3>
+        <p>Open the registration form directly on this device, or scan the QR code from a phone to add a new member and generate their App ID.</p>
+        <a href="https://nikhilrsingh.github.io/reborn-renew-report/register.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
           Open Registration Form
         </a>
       </div>
-      <div style="background: #ffffff; padding: 10px; border-radius: 10px; text-align: center; min-width: 150px;">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://nikhilrsingh.github.io/reborn-renew-report/register.html" alt="Scan to Register" style="width: 140px; height: 140px; display: block; margin: 0 auto;" />
-        <span style="display: block; margin-top: 6px; font-size: 0.7rem; font-weight: 800; color: #09090b; letter-spacing: 0.6px;">SCAN TO REGISTER</span>
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://nikhilrsingh.github.io/reborn-renew-report/register.html" alt="Scan to Register">
+        <span>SCAN TO REGISTER</span>
       </div>
     </div>
 
+    <!-- Generator Form -->
     <div id="generatorContainer" class="card" style="display: none;">
-      <h2 id="formTitle" style="margin-top: 0; margin-bottom: 20px; font-size: 1.25rem; color: #ff4d4d;">Membership Entry</h2>
+      <h2 id="formTitle" class="form-title">Membership Entry</h2>
 
       <form id="unifiedForm">
-        <div class="form-row">
-          <div class="form-group" style="max-width: 180px;">
+        <div class="grid grid-id-name">
+          <div class="form-group">
             <label for="appId">App ID *</label>
             <input type="text" id="appId" required placeholder="e.g. 465">
-            <small id="appIdStatus" style="display: block; margin-top: 4px; font-size: 0.76rem; color: #9ca3af;"></small>
+            <small id="appIdStatus" style="color: #9ca3af;"></small>
           </div>
           <div class="form-group">
             <label for="name">Member Name *</label>
@@ -67,14 +203,14 @@
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid" style="grid-template-columns: 1fr;">
           <div class="form-group">
-            <label for="email">Member Email (For Auto-Invoice & Offers) *</label>
+            <label for="email">Member Email (For Auto-Invoice &amp; Offers) *</label>
             <input type="email" id="email" required placeholder="member@gmail.com">
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid grid-2">
           <div class="form-group">
             <label for="package">Package *</label>
             <select id="package" required>
@@ -88,12 +224,12 @@
             <select id="category" required>
               <option value="" disabled selected>Select Category</option>
               <option value="Gents">Gents</option>
-              <option value="Women & Children">Women & Children</option>
+              <option value="Women & Children">Women &amp; Children</option>
             </select>
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid grid-3">
           <div class="form-group">
             <label for="duration">Duration *</label>
             <select id="duration" required>
@@ -118,24 +254,24 @@
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid" style="grid-template-columns: 1fr;">
           <div class="form-group">
             <label for="offerSelect">Apply Offer (Optional)</label>
             <select id="offerSelect">
               <option value="">No Offer</option>
             </select>
-            <small id="offerHint" style="display: block; margin-top: 4px; font-size: 0.78rem; color: #fbbf24;"></small>
+            <small id="offerHint" style="color: #fbbf24;"></small>
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid grid-4">
           <div class="form-group">
             <label for="packageFees">Package Fees (₹) *</label>
             <input type="number" id="packageFees" required min="0" placeholder="0">
           </div>
           <div class="form-group">
             <label for="offerDiscount">Offer Discount (₹)</label>
-            <input type="number" id="offerDiscount" min="0" value="0" readonly style="background: #1c1c22; color: #fbbf24;">
+            <input type="number" id="offerDiscount" min="0" value="0" readonly>
           </div>
           <div class="form-group">
             <label for="discount">Extra Discount (₹)</label>
@@ -147,7 +283,7 @@
           </div>
         </div>
 
-        <div class="form-row">
+        <div class="grid grid-2">
           <div class="form-group">
             <label for="paymentMode">Payment Mode *</label>
             <select id="paymentMode" required>
@@ -170,33 +306,31 @@
           </div>
         </div>
 
-        <div id="splitSection" class="form-row" style="display: none; background: rgba(255,255,255,0.04); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="cashAmount">Cash Amount (₹)</label>
-            <input type="number" id="cashAmount" min="0" value="0">
-          </div>
-          <div class="form-group" style="margin-bottom: 0;">
-            <label for="onlineAmount">Online Amount (₹)</label>
-            <input type="number" id="onlineAmount" min="0" value="0">
+        <div id="splitSection" class="split-box">
+          <div class="grid grid-2" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label for="cashAmount">Cash Amount (₹)</label>
+              <input type="number" id="cashAmount" min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label for="onlineAmount">Online Amount (₹)</label>
+              <input type="number" id="onlineAmount" min="0" value="0">
+            </div>
           </div>
         </div>
 
-        <div class="summary-box" style="background: rgba(217, 4, 41, 0.1); border: 1px solid rgba(217, 4, 41, 0.3); border-radius: 8px; padding: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
-          <span>Fees: <strong id="sumPackageFees">₹0</strong></span>
-          <span>Offer Disc: <strong id="sumOfferDiscount" style="color: #fbbf24;">-₹0</strong></span>
-          <span>Extra Disc: <strong id="sumDiscount" style="color: #ff4d6d;">-₹0</strong></span>
-          <span>Final Paid: <strong id="sumFinalAmount" style="color: #4ade80;">₹0</strong></span>
-          <span>Cash: <strong id="sumCash">₹0</strong></span>
-          <span>Online: <strong id="sumOnline">₹0</strong></span>
+        <div class="summary-box">
+          <div class="summary-item"><span>Fees</span><strong id="sumPackageFees">₹0</strong></div>
+          <div class="summary-item"><span>Offer Disc</span><strong id="sumOfferDiscount" style="color: #fbbf24;">-₹0</strong></div>
+          <div class="summary-item"><span>Extra Disc</span><strong id="sumDiscount" style="color: #ff4d6d;">-₹0</strong></div>
+          <div class="summary-item"><span>Final Paid</span><strong id="sumFinalAmount" style="color: #4ade80;">₹0</strong></div>
+          <div class="summary-item"><span>Cash</span><strong id="sumCash">₹0</strong></div>
+          <div class="summary-item"><span>Online</span><strong id="sumOnline">₹0</strong></div>
         </div>
 
-        <div class="form-actions" style="display: flex; flex-direction: column; gap: 10px;">
-          <button type="submit" id="saveBtn" class="btn btn-whatsapp" style="width: 100%; font-size: 1rem; padding: 14px;">
-            💾 Save Entry & Open WhatsApp
-          </button>
-          <button type="button" id="resetBtn" class="btn btn-secondary" style="width: 100%;">
-            Clear Form
-          </button>
+        <div class="form-actions">
+          <button type="submit" id="saveBtn" class="btn btn-whatsapp">💾 Save Entry &amp; Open WhatsApp</button>
+          <button type="button" id="resetBtn" class="btn btn-secondary btn-full">Clear Form</button>
         </div>
       </form>
     </div>
