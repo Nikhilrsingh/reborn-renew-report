@@ -9,8 +9,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Top Header -->
-        <!-- Top Header (with Open Master Sheet neatly on the right) -->
     <header class="app-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
       <div style="display: flex; align-items: center; gap: 14px;">
         <img src="assets/logo.png" alt="Reborn Fitness Club" style="height: 48px; width: auto; border-radius: 8px;">
@@ -24,8 +22,6 @@
       </a>
     </header>
 
-
-    <!-- Entry Mode Selector Card -->
     <div class="card" style="margin: 20px; border-left: 4px solid #d90429;">
       <div class="form-group" style="margin-bottom: 0;">
         <label for="entryType" style="font-size: 1rem; font-weight: 700; color: #ffffff;">
@@ -36,78 +32,29 @@
           <option value="Renew">🔄 Renew Member</option>
           <option value="New">✨ New Member Admission</option>
         </select>
-        
       </div>
     </div>
 
-        <div style="
-  background: #141418;
-  border: 1px solid rgba(217, 4, 41, 0.35);
-  border-radius: 14px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-">
-  <div style="flex: 1; min-width: 220px;">
-    <h3 style="color: #ffffff; font-size: 1.05rem; margin-bottom: 6px; font-weight: 700;">
-      New Member Registration
-    </h3>
-    <p style="color: #a1a1aa; font-size: 0.85rem; line-height: 1.5; margin-bottom: 14px;">
-      Open the registration form directly on this device, or scan the QR code from a phone to add a new member and generate their App ID.
-    </p>
-    <a href="https://nikhilrsingh.github.io/reborn-renew-report/register.html"
-       target="_blank"
-       rel="noopener noreferrer"
-       style="
-         display: inline-block;
-         background: #d90429;
-         color: #ffffff;
-         text-decoration: none;
-         padding: 11px 18px;
-         border-radius: 10px;
-         font-size: 0.9rem;
-         font-weight: 700;
-       ">
-      Open Registration Form
-    </a>
-  </div>
+    <div style="background: #141418; border: 1px solid rgba(217, 4, 41, 0.35); border-radius: 14px; padding: 20px; margin: 0 20px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 220px;">
+        <h3 style="color: #ffffff; font-size: 1.05rem; margin-bottom: 6px; font-weight: 700;">New Member Registration</h3>
+        <p style="color: #a1a1aa; font-size: 0.85rem; line-height: 1.5; margin-bottom: 14px;">
+          Open the registration form directly on this device, or scan the QR code from a phone to add a new member and generate their App ID.
+        </p>
+        <a href="https://nikhilrsingh.github.io/reborn-renew-report/register.html" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #d90429; color: #ffffff; text-decoration: none; padding: 11px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;">
+          Open Registration Form
+        </a>
+      </div>
+      <div style="background: #ffffff; padding: 10px; border-radius: 10px; text-align: center; min-width: 150px;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://nikhilrsingh.github.io/reborn-renew-report/register.html" alt="Scan to Register" style="width: 140px; height: 140px; display: block; margin: 0 auto;" />
+        <span style="display: block; margin-top: 6px; font-size: 0.7rem; font-weight: 800; color: #09090b; letter-spacing: 0.6px;">SCAN TO REGISTER</span>
+      </div>
+    </div>
 
-  <div style="
-    background: #ffffff;
-    padding: 10px;
-    border-radius: 10px;
-    text-align: center;
-    min-width: 150px;
-  ">
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://nikhilrsingh.github.io/reborn-renew-report/register.html"
-         alt="Scan to Register"
-         style="width: 140px; height: 140px; display: block; margin: 0 auto;" />
-    <span style="
-      display: block;
-      margin-top: 6px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: #09090b;
-      letter-spacing: 0.6px;
-    ">
-      SCAN TO REGISTER
-    </span>
-  </div>
-</div>
-
-
-
-    <!-- Dedicated Generator Form (Hidden until Renew or New is picked) -->
     <div id="generatorContainer" class="card" style="display: none;">
-      <h2 id="formTitle" style="margin-top: 0; margin-bottom: 20px; font-size: 1.25rem; color: #ff4d4d;">
-        Membership Entry
-      </h2>
+      <h2 id="formTitle" style="margin-top: 0; margin-bottom: 20px; font-size: 1.25rem; color: #ff4d4d;">Membership Entry</h2>
 
       <form id="unifiedForm">
-                <!-- Row 1: App ID (Auto-Fill Lookup), Member Name & Required Email -->
         <div class="form-row">
           <div class="form-group" style="max-width: 180px;">
             <label for="appId">App ID *</label>
@@ -127,8 +74,6 @@
           </div>
         </div>
 
-
-        <!-- Row 2: Package & Category -->
         <div class="form-row">
           <div class="form-group">
             <label for="package">Package *</label>
@@ -148,7 +93,6 @@
           </div>
         </div>
 
-        <!-- Row 3: Duration, Start Date & Gap Status (Renew only) -->
         <div class="form-row">
           <div class="form-group">
             <label for="duration">Duration *</label>
@@ -174,26 +118,27 @@
           </div>
         </div>
 
-                <!-- Row 3.5: Dynamic Offer Selector (Auto-loaded from Google Sheet) -->
         <div class="form-row">
           <div class="form-group">
             <label for="offerSelect">Apply Offer (Optional)</label>
             <select id="offerSelect">
               <option value="">No Offer</option>
             </select>
-            <small id="offerHint" style="display: block; margin-top: 4px; font-size: 0.78rem; color: #4ade80;"></small>
+            <small id="offerHint" style="display: block; margin-top: 4px; font-size: 0.78rem; color: #fbbf24;"></small>
           </div>
         </div>
 
-
-        <!-- Row 4: Auto Fees, Discount & Final Paid -->
         <div class="form-row">
           <div class="form-group">
             <label for="packageFees">Package Fees (₹) *</label>
             <input type="number" id="packageFees" required min="0" placeholder="0">
           </div>
           <div class="form-group">
-            <label for="discount">Discount (₹)</label>
+            <label for="offerDiscount">Offer Discount (₹)</label>
+            <input type="number" id="offerDiscount" min="0" value="0" readonly style="background: #1c1c22; color: #fbbf24;">
+          </div>
+          <div class="form-group">
+            <label for="discount">Extra Discount (₹)</label>
             <input type="number" id="discount" min="0" value="0" placeholder="0">
           </div>
           <div class="form-group">
@@ -202,7 +147,6 @@
           </div>
         </div>
 
-        <!-- Row 5: Payment Mode & Entry Done By -->
         <div class="form-row">
           <div class="form-group">
             <label for="paymentMode">Payment Mode *</label>
@@ -226,7 +170,6 @@
           </div>
         </div>
 
-        <!-- Split Payment Section -->
         <div id="splitSection" class="form-row" style="display: none; background: rgba(255,255,255,0.04); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
           <div class="form-group" style="margin-bottom: 0;">
             <label for="cashAmount">Cash Amount (₹)</label>
@@ -238,16 +181,15 @@
           </div>
         </div>
 
-        <!-- Live Calculation Summary Box -->
         <div class="summary-box" style="background: rgba(217, 4, 41, 0.1); border: 1px solid rgba(217, 4, 41, 0.3); border-radius: 8px; padding: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.9rem;">
           <span>Fees: <strong id="sumPackageFees">₹0</strong></span>
-          <span>Discount: <strong id="sumDiscount">₹0</strong></span>
+          <span>Offer Disc: <strong id="sumOfferDiscount" style="color: #fbbf24;">-₹0</strong></span>
+          <span>Extra Disc: <strong id="sumDiscount" style="color: #ff4d6d;">-₹0</strong></span>
           <span>Final Paid: <strong id="sumFinalAmount" style="color: #4ade80;">₹0</strong></span>
           <span>Cash: <strong id="sumCash">₹0</strong></span>
           <span>Online: <strong id="sumOnline">₹0</strong></span>
         </div>
 
-        <!-- Action Buttons -->
         <div class="form-actions" style="display: flex; flex-direction: column; gap: 10px;">
           <button type="submit" id="saveBtn" class="btn btn-whatsapp" style="width: 100%; font-size: 1rem; padding: 14px;">
             💾 Save Entry & Open WhatsApp

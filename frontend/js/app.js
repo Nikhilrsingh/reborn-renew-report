@@ -1,4 +1,3 @@
-// Paste your single deployed Google Apps Script Web App URL here:
 const APPSCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
 
 const monthNames = [
@@ -6,7 +5,6 @@ const monthNames = [
   "July", "August", "September", "October", "November", "December"
 ];
 
-// Official Reborn Membership Rate Matrix
 const PRICING_TABLE = {
   "Gym only": {
     "Gents": { "1 month": 1200, "3 months": 3300, "6 months": 6000, "1 year": 10800 },
@@ -18,14 +16,12 @@ const PRICING_TABLE = {
   }
 };
 
-// Mode switching elements
 const entryTypeSelect = document.getElementById('entryType');
 const generatorContainer = document.getElementById('generatorContainer');
 const formTitle = document.getElementById('formTitle');
 const gapStatusWrapper = document.getElementById('gapStatusWrapper');
 const gapStatusSelect = document.getElementById('gapStatus');
 
-// Form fields
 const unifiedForm = document.getElementById('unifiedForm');
 const appIdInput = document.getElementById('appId');
 const appIdStatus = document.getElementById('appIdStatus');
@@ -38,6 +34,7 @@ const startDateInput = document.getElementById('startDate');
 const offerSelect = document.getElementById('offerSelect');
 const offerHint = document.getElementById('offerHint');
 const packageFeesInput = document.getElementById('packageFees');
+const offerDiscountInput = document.getElementById('offerDiscount');
 const discountInput = document.getElementById('discount');
 const finalAmountInput = document.getElementById('finalAmount');
 const paymentModeSelect = document.getElementById('paymentMode');
@@ -46,8 +43,8 @@ const splitSection = document.getElementById('splitSection');
 const cashAmountInput = document.getElementById('cashAmount');
 const onlineAmountInput = document.getElementById('onlineAmount');
 
-// Live summary labels
 const sumPackageFees = document.getElementById('sumPackageFees');
+const sumOfferDiscount = document.getElementById('sumOfferDiscount');
 const sumDiscount = document.getElementById('sumDiscount');
 const sumFinalAmount = document.getElementById('sumFinalAmount');
 const sumCash = document.getElementById('sumCash');
@@ -56,7 +53,6 @@ const sumOnline = document.getElementById('sumOnline');
 let isManualFinalAmount = false;
 let allActiveOffers = [];
 
-// Helper: case-insensitive match supporting 'All' wildcard
 function matchesFilter(offerValue, selectedValue) {
   const oVal = String(offerValue || 'All').trim().toLowerCase();
   if (oVal === 'all' || oVal === '') return true;
@@ -64,13 +60,10 @@ function matchesFilter(offerValue, selectedValue) {
   return oVal === String(selectedValue).trim().toLowerCase();
 }
 
-// 0. Auto-fill Member Name, Email, Package & Category by App ID
+// Smart 3-Tab Lookup + Full Last Plan Auto-Fill
 async function lookupMemberByAppId() {
   const id = appIdInput.value.trim();
-  if (!id || !APPSCRIPT_URL || APPSCRIPT_URL.includes('YOUR_DEPLOYED')) {
-    appIdStatus.textContent = '';
-    return;
-  }
+  if (!id) { appIdStatus.textContent = ''; return; }
 
   appIdStatus.textContent = 'Checking...';
   appIdStatus.style.color = '#9ca3af';
@@ -80,12 +73,16 @@ async function lookupMemberByAppId() {
     const json = await res.json();
 
     if ((json.status === 'found' || json.status === 'success') && json.member) {
-      if (json.member.name) nameInput.value = json.member.name;
-      if (json.member.email) emailInput.value = json.member.email;
-      if (json.member.category) categorySelect.value = json.member.category;
-      if (json.member.package) packageSelect.value = json.member.package;
-      appIdStatus.textContent = `✓ Found: ${json.member.name}`;
+      const m = json.member;
+      if (m.name) nameInput.value = m.name;
+      if (m.email) emailInput.value = m.email;
+      if (m.package) packageSelect.value = m.package;
+      if (m.category) categorySelect.value = m.category;
+      if (m.duration) durationSelect.value = m.duration;
+
+      appIdStatus.textContent = `✓ Found: ${m.name || id}`;
       appIdStatus.style.color = '#4ade80';
+
       autoFillPackageFees();
     } else {
       appIdStatus.textContent = 'New App ID';
@@ -99,9 +96,8 @@ async function lookupMemberByAppId() {
 appIdInput.addEventListener('blur', lookupMemberByAppId);
 appIdInput.addEventListener('change', lookupMemberByAppId);
 
-// 1. Load Active Offers from Google Sheet on page load
+// Load Active Offers
 async function loadActiveOffers() {
-  if (!APPSCRIPT_URL || APPSCRIPT_URL.includes('YOUR_DEPLOYED')) return;
   try {
     const res = await fetch(`${APPSCRIPT_URL}?action=getOffers`);
     const json = await res.json();
@@ -132,7 +128,7 @@ function populateOffersDropdown() {
   );
 
   filtered.forEach(o => {
-    const label = o.type.includes('%')
+    const label = String(o.type).includes('%')
       ? `${o.name} (${o.value}% OFF)`
       : `${o.name} (₹${o.value} OFF)`;
     const opt = document.createElement('option');
@@ -149,10 +145,8 @@ function populateOffersDropdown() {
     applySelectedOffer();
   } else {
     offerSelect.value = '';
-    if (previousOffer) {
-      discountInput.value = 0;
-      recalculateFinalAmount();
-    }
+    offerDiscountInput.value = 0;
+    recalculateFinalAmount();
   }
 }
 
@@ -162,7 +156,7 @@ function applySelectedOffer() {
 
   if (!selectedOpt || !selectedOpt.value) {
     offerHint.textContent = '';
-    discountInput.value = 0;
+    offerDiscountInput.value = 0;
     isManualFinalAmount = false;
     recalculateFinalAmount();
     return;
@@ -170,29 +164,29 @@ function applySelectedOffer() {
 
   const type = selectedOpt.dataset.type || '';
   const val = parseFloat(selectedOpt.dataset.value) || 0;
-  let computedDiscount = 0;
+  let computedOfferDiscount = 0;
 
   if (type.includes('%')) {
-    computedDiscount = Math.round((fees * val) / 100);
-    offerHint.textContent = `Applied: ${val}% off ₹${fees} = ₹${computedDiscount} discount`;
+    computedOfferDiscount = Math.round((fees * val) / 100);
+    offerHint.textContent = `Offer Applied: ${val}% off ₹${fees} = -₹${computedOfferDiscount}`;
   } else {
-    computedDiscount = Math.min(val, fees);
-    offerHint.textContent = `Applied: Flat ₹${computedDiscount} discount`;
+    computedOfferDiscount = Math.min(val, fees);
+    offerHint.textContent = `Offer Applied: Flat -₹${computedOfferDiscount}`;
   }
 
-  discountInput.value = computedDiscount;
+  offerDiscountInput.value = computedOfferDiscount;
   isManualFinalAmount = false;
   recalculateFinalAmount();
 }
 
 offerSelect.addEventListener('change', applySelectedOffer);
 
-// 2. Switch Dedicated Form Based on Renew vs New
 entryTypeSelect.addEventListener('change', () => {
   const mode = entryTypeSelect.value;
   generatorContainer.style.display = 'block';
   unifiedForm.reset();
   appIdStatus.textContent = '';
+  offerDiscountInput.value = 0;
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   populateOffersDropdown();
@@ -210,7 +204,6 @@ entryTypeSelect.addEventListener('change', () => {
   }
 });
 
-// 3. Auto-Lookup Package Fees & Re-filter Offers
 function autoFillPackageFees() {
   const pkg = packageSelect.value;
   const cat = categorySelect.value;
@@ -219,7 +212,7 @@ function autoFillPackageFees() {
   if (pkg && cat && dur && PRICING_TABLE[pkg] && PRICING_TABLE[pkg][cat]) {
     packageFeesInput.value = PRICING_TABLE[pkg][cat][dur] || 0;
     isManualFinalAmount = false;
-    recalculateFinalAmount();
+    applySelectedOffer();
   }
   populateOffersDropdown();
 }
@@ -228,7 +221,6 @@ packageSelect.addEventListener('change', autoFillPackageFees);
 categorySelect.addEventListener('change', autoFillPackageFees);
 durationSelect.addEventListener('change', autoFillPackageFees);
 
-// 4. Date & Time Formatters
 function formatWordDate(dateString) {
   if (!dateString) return '';
   const parts = dateString.split('-');
@@ -241,23 +233,20 @@ function getFormattedTimestamp() {
   const day = String(now.getDate()).padStart(2, '0');
   const month = monthNames[now.getMonth()];
   const year = now.getFullYear();
-
   let hours = now.getHours();
   const minutes = String(now.getMinutes()).padStart(2, '0');
   const ampm = hours >= 12 ? 'PM' : 'AM';
-
-  hours = hours % 12;
-  hours = hours ? hours : 12;
+  hours = hours % 12 || 12;
   return `${day} ${month} ${year} ${String(hours).padStart(2, '0')}:${minutes} ${ampm}`;
 }
 
-// 5. Financial Calculations
 function recalculateFinalAmount() {
   const fees = parseFloat(packageFeesInput.value) || 0;
-  const disc = parseFloat(discountInput.value) || 0;
+  const offerDisc = parseFloat(offerDiscountInput.value) || 0;
+  const manualDisc = parseFloat(discountInput.value) || 0;
 
   if (!isManualFinalAmount) {
-    finalAmountInput.value = Math.max(0, fees - disc);
+    finalAmountInput.value = Math.max(0, fees - offerDisc - manualDisc);
   }
   recalculateSplitPayment();
   updateLiveSummary();
@@ -265,17 +254,11 @@ function recalculateFinalAmount() {
 
 packageFeesInput.addEventListener('input', () => {
   isManualFinalAmount = false;
-  if (offerSelect.value) {
-    applySelectedOffer();
-  } else {
-    recalculateFinalAmount();
-  }
+  if (offerSelect.value) applySelectedOffer();
+  else recalculateFinalAmount();
 });
 
 discountInput.addEventListener('input', () => {
-  if (offerSelect.value) {
-    offerHint.textContent = 'Custom discount edited manually';
-  }
   isManualFinalAmount = false;
   recalculateFinalAmount();
 });
@@ -321,7 +304,8 @@ onlineAmountInput.addEventListener('input', updateLiveSummary);
 
 function updateLiveSummary() {
   sumPackageFees.textContent = `₹${parseFloat(packageFeesInput.value) || 0}`;
-  sumDiscount.textContent = `₹${parseFloat(discountInput.value) || 0}`;
+  sumOfferDiscount.textContent = `-₹${parseFloat(offerDiscountInput.value) || 0}`;
+  sumDiscount.textContent = `-₹${parseFloat(discountInput.value) || 0}`;
   sumFinalAmount.textContent = `₹${parseFloat(finalAmountInput.value) || 0}`;
   sumCash.textContent = `₹${parseFloat(cashAmountInput.value) || 0}`;
   sumOnline.textContent = `₹${parseFloat(onlineAmountInput.value) || 0}`;
@@ -331,13 +315,13 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   unifiedForm.reset();
   appIdStatus.textContent = '';
   offerHint.textContent = '';
+  offerDiscountInput.value = 0;
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   populateOffersDropdown();
   updateLiveSummary();
 });
 
-// 6. WhatsApp Message Formatter
 function buildSingleEntryMessage(item) {
   const isNew = item.entryType === 'New';
   let text = isNew
@@ -351,14 +335,14 @@ function buildSingleEntryMessage(item) {
   text += `📦 *Package:* ${item.package} (${item.category})\n`;
   text += `⏳ *Duration:* ${item.duration}\n`;
   text += `📅 *Start Date:* ${item.startDate}\n`;
-  if (!isNew) {
-    text += `⏸️ *Gap Tha Ya Nhi:* ${item.gapStatus}\n`;
-  }
+  if (!isNew) text += `⏸️ *Gap Tha Ya Nhi:* ${item.gapStatus}\n`;
   text += `🏷️ *Package Fees:* ₹${item.packageFees}\n`;
-  if (item.offerApplied && item.offerApplied !== 'None') {
-    text += `🎉 *Offer Applied:* ${item.offerApplied}\n`;
+  if (item.offerDiscount > 0) {
+    text += `🎉 *Offer Discount (${item.offerApplied}):* -₹${item.offerDiscount}\n`;
   }
-  text += `🎁 *Discount:* ₹${item.discount}\n`;
+  if (item.manualDiscount > 0) {
+    text += `✂️ *Extra Discount:* -₹${item.manualDiscount}\n`;
+  }
   text += `💳 *Final Paid:* *₹${item.finalAmount}* (${item.paymentMode})\n`;
   if (item.paymentMode === 'Cash + Online') {
     text += `   ├ 💵 Cash: ₹${item.cashAmount}\n`;
@@ -371,29 +355,25 @@ function buildSingleEntryMessage(item) {
   return text;
 }
 
-// 7. Submit Handler: Sync to Google Sheet + Send Invoice Email + Open Pre-filled WhatsApp
 unifiedForm.addEventListener('submit', function (e) {
   e.preventDefault();
 
   const entryType = entryTypeSelect.value;
-  if (!entryType) {
-    alert('Please select Renew or New Member first.');
-    return;
-  }
+  if (!entryType) { alert('Please select Renew or New Member first.'); return; }
 
   const mode = paymentModeSelect.value;
   const finalAmount = parseFloat(finalAmountInput.value) || 0;
-  let cash = 0;
-  let online = 0;
+  let cash = 0, online = 0;
 
-  if (mode === 'Cash') {
-    cash = finalAmount;
-  } else if (mode === 'Online') {
-    online = finalAmount;
-  } else if (mode === 'Cash + Online') {
+  if (mode === 'Cash') cash = finalAmount;
+  else if (mode === 'Online') online = finalAmount;
+  else if (mode === 'Cash + Online') {
     cash = parseFloat(cashAmountInput.value) || 0;
     online = parseFloat(onlineAmountInput.value) || 0;
   }
+
+  const offerDisc = parseFloat(offerDiscountInput.value) || 0;
+  const manualDisc = parseFloat(discountInput.value) || 0;
 
   const singleEntry = {
     entryType: entryType,
@@ -407,7 +387,9 @@ unifiedForm.addEventListener('submit', function (e) {
     gapStatus: entryType === 'Renew' ? gapStatusSelect.value : '',
     packageFees: parseFloat(packageFeesInput.value) || 0,
     offerApplied: offerSelect.value || 'None',
-    discount: parseFloat(discountInput.value) || 0,
+    offerDiscount: offerDisc,
+    manualDiscount: manualDisc,
+    discount: offerDisc + manualDisc,
     finalAmount: finalAmount,
     paymentMode: mode,
     cashAmount: cash,
@@ -424,17 +406,16 @@ unifiedForm.addEventListener('submit', function (e) {
   }).catch(err => console.error('Sheet sync error:', err));
 
   const message = buildSingleEntryMessage(singleEntry);
-  const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-  window.open(whatsappUrl, '_blank');
+  window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
 
   unifiedForm.reset();
   appIdStatus.textContent = '';
   offerHint.textContent = '';
+  offerDiscountInput.value = 0;
   splitSection.style.display = 'none';
   isManualFinalAmount = false;
   populateOffersDropdown();
   updateLiveSummary();
 });
 
-// Load offers automatically on startup
 loadActiveOffers();
