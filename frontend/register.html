@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reborn Fitness Club — New Member Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #2a070d 0%, #09090b 60%, #000000 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: #141418;
+      border: 1px solid rgba(217, 4, 41, 0.35);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .header { text-align: center; margin-bottom: 22px; }
+    .brand-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(217, 4, 41, 0.35);
+      background: #09090b;
+      padding: 4px;
+    }
+    .header h1 { font-size: 1.45rem; font-weight: 900; letter-spacing: 0.4px; }
+    .header h1 span { color: #d90429; }
+    .header p { color: #a1a1aa; font-size: 0.85rem; margin-top: 4px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.8rem; color: #d4d4d8; margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      background: #1c1c22;
+      border: 1px solid #2e2e36;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: #d90429; }
+    .row { display: flex; gap: 10px; }
+    .row .field { flex: 1; }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #d90429;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result-box {
+      display: none;
+      text-align: center;
+      background: #1a0a0d;
+      border: 2px solid #d90429;
+      border-radius: 14px;
+      padding: 24px 16px;
+      margin-top: 10px;
+    }
+    .result-box h2 { color: #ff4d6d; font-size: 1.05rem; margin-bottom: 8px; }
+    .app-id-big {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 2px;
+      margin: 8px 0;
+    }
+    .result-box p { color: #d4d4d8; font-size: 0.85rem; line-height: 1.5; }
+    .btn-secondary {
+      background: #1c1c22;
+      border: 1px solid #3f3f46;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <img src="./assets/logo.png" alt="Reborn Fitness Club" class="brand-logo" />
+      <h1>REBORN <span>FITNESS</span></h1>
+      <p>Quick Member Registration • Duttawadi, Nagpur</p>
+    </div>
+
+    <form id="registerForm">
+      <div class="field">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" required placeholder="Enter full name" />
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone Number *</label>
+        <input type="tel" id="phone" required placeholder="10-digit mobile number" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" required placeholder="member@gmail.com" />
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="dob">Date of Birth *</label>
+          <input type="date" id="dob" required />
+        </div>
+        <div class="field">
+          <label for="gender">Gender *</label>
+          <select id="gender" required>
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">Get My App ID</button>
+    </form>
+
+    <div class="result-box" id="resultBox">
+      <h2>Registration Successful!</h2>
+      <p>Show this App ID at the front desk to activate your plan:</p>
+      <div class="app-id-big" id="generatedAppId">—</div>
+      <p id="savedName"></p>
+      <button type="button" class="btn-secondary" id="newRegBtn">Register Another Member</button>
+    </div>
+  </div>
+
+  <script>
+    const APPSCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
+
+    const form = document.getElementById('registerForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBox = document.getElementById('resultBox');
+    const generatedAppId = document.getElementById('generatedAppId');
+    const savedName = document.getElementById('savedName');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Generating App ID...';
+
+      const payload = {
+        action: 'registerMember',
+        name: document.getElementById('fullName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        dob: document.getElementById('dob').value,
+        gender: document.getElementById('gender').value
+      };
+
+      try {
+        const res = await fetch(APPSCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.status === 'success' && json.appId) {
+          generatedAppId.textContent = json.appId;
+          savedName.textContent = `${payload.name} • ${payload.phone}`;
+          form.style.display = 'none';
+          resultBox.style.display = 'block';
+        } else {
+          alert('Could not register: ' + (json.error || 'Please try again.'));
+        }
+      } catch (err) {
+        alert('Connection error. Please check your internet or Web App URL.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Get My App ID';
+      }
+    });
+
+    document.getElementById('newRegBtn').addEventListener('click', () => {
+      form.reset();
+      resultBox.style.display = 'none';
+      form.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
