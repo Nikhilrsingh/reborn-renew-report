@@ -122,14 +122,17 @@ app.post('/api/sync-access', (req, res) => {
     return res.status(400).json({ error: 'appId required' });
   }
 
-  cmdCounter++;
+    cmdCounter++;
   if (active) {
+    // Allow access (Group 1 = Door unlock allowed, face safe rahega)
     const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1\n`;
     commandQueue.push(cmd);
   } else {
-    const cmd = `C:${cmdCounter}:DATA DELETE USERINFO PIN=${appId}\n`;
+    // Block access WITHOUT deleting face (Group 0 = No door access)
+    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=0\n`;
     commandQueue.push(cmd);
   }
+
 
   console.log(`[QUEUED] queueLength=${commandQueue.length} cmd=${commandQueue[commandQueue.length - 1].trim()}`);
   res.json({ status: 'queued', appId, active, queueLength: commandQueue.length });
