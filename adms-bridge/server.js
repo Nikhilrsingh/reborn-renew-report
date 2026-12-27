@@ -20,8 +20,8 @@ app.get('/', (req, res) => {
   res.send('Reborn Fitness ADMS Bridge is LIVE');
 });
 
-// 1. Machine Handshake (GET /iclock/cdata)
-app.get('/iclock/cdata', (req, res) => {
+// 1. Machine Handshake (supports both /iclock/cdata and /iclock/cdata.aspx)
+app.get(['/iclock/cdata', '/iclock/cdata.aspx'], (req, res) => {
   const sn = req.query.SN || 'UNKNOWN';
   console.log(`[HANDSHAKE] Device SN: ${sn}`);
   res.set('Content-Type', 'text/plain');
@@ -40,9 +40,9 @@ app.get('/iclock/cdata', (req, res) => {
   );
 });
 
-// 2. Machine Attendance Push (POST /iclock/cdata)
-app.post('/iclock/cdata', async (req, res) => {
-  const table = req.query.table || '';
+// 2. Machine Attendance Push (supports both /iclock/cdata and /iclock/cdata.aspx)
+app.post(['/iclock/cdata', '/iclock/cdata.aspx'], async (req, res) => {
+  const table = String(req.query.table || '').toUpperCase();
   const body = typeof req.body === 'string' ? req.body : '';
   console.log(`[CDATA POST] table=${table} body=${body.slice(0, 200)}`);
 
@@ -82,8 +82,8 @@ app.post('/iclock/cdata', async (req, res) => {
   res.send('OK');
 });
 
-// 3. Machine Command Polling (GET /iclock/getrequest)
-app.get('/iclock/getrequest', (req, res) => {
+// 3. Machine Command Polling
+app.get(['/iclock/getrequest', '/iclock/getrequest.aspx'], (req, res) => {
   res.set('Content-Type', 'text/plain');
   if (commandQueue.length === 0) {
     return res.send('OK');
@@ -93,8 +93,8 @@ app.get('/iclock/getrequest', (req, res) => {
   res.send(nextCmd);
 });
 
-// 4. Machine Command Acknowledgment (POST /iclock/devicecmd)
-app.post('/iclock/devicecmd', (req, res) => {
+// 4. Machine Command Acknowledgment
+app.post(['/iclock/devicecmd', '/iclock/devicecmd.aspx'], (req, res) => {
   console.log(`[DEVICE ACK] ${req.body}`);
   res.set('Content-Type', 'text/plain');
   res.send('OK');
