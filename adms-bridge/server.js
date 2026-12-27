@@ -122,16 +122,17 @@ app.post('/api/sync-access', (req, res) => {
     return res.status(400).json({ error: 'appId required' });
   }
 
-    cmdCounter++;
+      cmdCounter++;
   if (active) {
-    // Allow access (Group 1 = Door unlock allowed, face safe rahega)
-    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1\n`;
+    // Allow access: Future expiry + Group 1 (Face safe rahega)
+    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1\tTZ=0000000000000001\tExpires=0\tStartDatetime=2020-01-01 00:00:00\tEndDatetime=2099-12-31 23:59:59\n`;
     commandQueue.push(cmd);
   } else {
-    // Block access WITHOUT deleting face (Group 0 = No door access)
-    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=0\n`;
+    // Block access WITHOUT deleting face: Expired date (past) + TZ=0
+    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=0\tTZ=0000000000000000\tExpires=1\tStartDatetime=2000-01-01 00:00:00\tEndDatetime=2000-01-02 23:59:59\n`;
     commandQueue.push(cmd);
   }
+
 
 
   console.log(`[QUEUED] queueLength=${commandQueue.length} cmd=${commandQueue[commandQueue.length - 1].trim()}`);
