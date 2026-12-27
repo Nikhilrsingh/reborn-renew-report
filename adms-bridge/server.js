@@ -89,7 +89,7 @@ app.get(['/iclock/getrequest', '/iclock/getrequest.aspx'], (req, res) => {
     return res.send('OK');
   }
   const nextCmd = commandQueue.shift();
-  console.log(`[PUSH TO MACHINE] ${nextCmd}`);
+  console.log(`[PUSH TO MACHINE] ${nextCmd.trim()}`);
   res.send(nextCmd);
 });
 
@@ -102,7 +102,19 @@ app.post(['/iclock/devicecmd', '/iclock/devicecmd.aspx'], (req, res) => {
 
 // 5. Google Sheet se Access Allow/Block Trigger
 app.post('/api/sync-access', (req, res) => {
-  const { secret, appId, name, active } = req.body || {};
+  let payload = req.body;
+  if (typeof payload === 'string') {
+    try {
+      payload = JSON.parse(payload);
+    } catch (e) {
+      console.error('[SYNC ACCESS] Invalid JSON:', req.body);
+      return res.status(400).json({ error: 'Invalid JSON body' });
+    }
+  }
+
+  const { secret, appId, name, active } = payload || {};
+  console.log(`[SYNC ACCESS] appId=${appId} active=${active} secretMatch=${secret === API_SECRET}`);
+
   if (secret !== API_SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -112,13 +124,14 @@ app.post('/api/sync-access', (req, res) => {
 
   cmdCounter++;
   if (active) {
-    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1`;
+    const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1\n`;
     commandQueue.push(cmd);
   } else {
-    const cmd = `C:${cmdCounter}:DATA DELETE USERINFO PIN=${appId}`;
+    const cmd = `C:${cmdCounter}:DATA DELETE USERINFO PIN=${appId}\n`;
     commandQueue.push(cmd);
   }
 
+  console.log(`[QUEUED] queueLength=${commandQueue.length} cmd=${commandQueue[commandQueue.length - 1].trim()}`);
   res.json({ status: 'queued', appId, active, queueLength: commandQueue.length });
 });
 
