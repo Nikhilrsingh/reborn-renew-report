@@ -4,15 +4,18 @@ const app = express();
 app.use(express.text({ type: '*/*', limit: '5mb' }));
 app.use(express.json());
 
-// 🔴 Environment variable se aayega (Render mein set karenge)
-const APPSCRIPT_URL = process.env.APPSCRIPT_URL || 'YOUR_DEPLOYED_WEB_APP_URL_HERE';
+// Har incoming request ko Render Logs mein print karega
+app.use((req, res, next) => {
+  console.log(`[INCOMING] ${req.method} ${req.originalUrl}`);
+  next();
+});
+
+const APPSCRIPT_URL = process.env.APPSCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
 const API_SECRET = process.env.API_SECRET || 'reborn2026secret';
 
-// In-memory command queue (eSSL device har poll par yahan se command uthayega)
 let commandQueue = [];
 let cmdCounter = 1000;
 
-// Health check (UptimeRobot ke liye)
 app.get('/', (req, res) => {
   res.send('Reborn Fitness ADMS Bridge is LIVE');
 });
@@ -41,32 +44,32 @@ app.get('/iclock/cdata', (req, res) => {
 app.post('/iclock/cdata', async (req, res) => {
   const table = req.query.table || '';
   const body = typeof req.body === 'string' ? req.body : '';
+  console.log(`[CDATA POST] table=${table} body=${body.slice(0, 200)}`);
 
   if (table === 'ATTLOG' && body.trim()) {
     const lines = body.trim().split('\n');
     for (const line of lines) {
-      // Standard eSSL ADMS format: PIN \t YYYY-MM-DD HH:MM:SS \t Status \t Verify ...
       const parts = line.trim().split(/\s+/);
       if (parts.length >= 3) {
         const appId = parts[0];
-        const dateStr = parts[1]; // YYYY-MM-DD
-        const timeStr = parts[2]; // HH:MM:SS
+        const dateStr = parts[1];
+        const timeStr = parts[2];
         console.log(`[ATTENDANCE] AppID=${appId} Date=${dateStr} Time=${timeStr}`);
 
-        // Forward to Google Sheets Web App
         if (APPSCRIPT_URL && APPSCRIPT_URL.startsWith('http')) {
           try {
-            await fetch(APPSCRIPT_URL, {
+            const resp = await fetch(APPSCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
-                action: 'attendancePunch',
-                appId,
-                date: dateStr,
-                time: timeStr,
+                action: 'logAttendance',
+                appId: appId,
+                timestamp: `${dateStr} ${timeStr}`,
+                status: 'IN',
                 source: 'eSSL-ADMS'
               })
             });
+            console.log(`[SHEET STATUS] ${resp.status}`);
           } catch (err) {
             console.error('[SHEET ERROR]', err.message);
           }
@@ -97,7 +100,7 @@ app.post('/iclock/devicecmd', (req, res) => {
   res.send('OK');
 });
 
-// 5. Google Sheet se Access Allow/Block Trigger (POST /api/sync-access)
+// 5. Google Sheet se Access Allow/Block Trigger
 app.post('/api/sync-access', (req, res) => {
   const { secret, appId, name, active } = req.body || {};
   if (secret !== API_SECRET) {
@@ -109,11 +112,9 @@ app.post('/api/sync-access', (req, res) => {
 
   cmdCounter++;
   if (active) {
-    // Allow user on machine (group 1 = active door access)
     const cmd = `C:${cmdCounter}:DATA UPDATE USERINFO PIN=${appId}\tName=${name || ''}\tPri=0\tGrp=1`;
     commandQueue.push(cmd);
   } else {
-    // Block user from opening gate (group 0 / remove privilege)
     const cmd = `C:${cmdCounter}:DATA DELETE USERINFO PIN=${appId}`;
     commandQueue.push(cmd);
   }
