@@ -155,6 +155,21 @@
   let savedPass = localStorage.getItem(OWNER_KEY) || '';
   const fmt = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
 
+    // Page khulte hi default date: Current month ki 1st date -> Aaj ki date
+  function setCurrentMonthDates() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+
+    const fromInp = document.getElementById('fromDate');
+    const toInp = document.getElementById('toDate');
+
+    if (fromInp && !fromInp.value) fromInp.value = `${yyyy}-${mm}-01`;
+    if (toInp && !toInp.value) toInp.value = `${yyyy}-${mm}-${dd}`;
+  }
+
+
   function togglePass(id, btn) {
     const inp = document.getElementById(id);
     const show = inp.type === 'password';
@@ -225,9 +240,12 @@
   }
 
   // Page khulte hi agar password saved hai toh turant auto-login
+    setCurrentMonthDates();
+
   if (savedPass) {
     loadReport(savedPass);
   }
+
 </script>
 
 
