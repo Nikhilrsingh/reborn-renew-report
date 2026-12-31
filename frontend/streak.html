@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streak Leaderboard — Reborn Fitness Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b; --surface: #121216; --surface-2: #1a1a22; --border: #272730;
+      --accent: #f97316; --gold: #facc15; --green: #4ade80; --text: #fafafa; --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); padding: 16px 14px 40px;
+      background: radial-gradient(ellipse at top, rgba(249,115,22,0.16), transparent 50%), var(--bg);
+    }
+    .wrap { max-width: 700px; margin: 0 auto; }
+
+    .hero { text-align: center; padding: 12px 0 16px; }
+    .hero img { width: 58px; height: 58px; border-radius: 15px; border: 2px solid rgba(249,115,22,0.55); margin-bottom: 10px; background: #000; }
+    .hero h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+    .hero p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .live-pill {
+      display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(249,115,22,0.14); border: 1px solid rgba(249,115,22,0.3);
+      color: #fdba74; font-size: 11.5px; font-weight: 700;
+    }
+
+    /* Clear Rules Box */
+    .rules-box {
+      background: linear-gradient(145deg, rgba(220,38,38,0.12), rgba(249,115,22,0.08));
+      border: 1px solid rgba(249,115,22,0.32);
+      border-radius: 18px; padding: 16px; margin-bottom: 16px;
+    }
+    .rules-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; color: #fed7aa; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .rule-item {
+      background: rgba(9,9,11,0.55); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #e4e4e7;
+    }
+    .rule-item b { color: #fde68a; }
+    .milestones { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .m-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border); color: #fdba74;
+    }
+
+    /* Podium */
+    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .pod {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0;
+    }
+    .pod.r1 { border-color: rgba(250,204,21,0.55); background: linear-gradient(180deg, rgba(250,204,21,0.10), var(--surface)); }
+    .pod.r2 { border-color: rgba(203,213,225,0.45); }
+    .pod.r3 { border-color: rgba(217,119,6,0.45); }
+    .pod .medal { font-size: 22px; }
+    .pod .p-name { font-size: 12.5px; font-weight: 700; margin-top: 6px; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pod .p-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pod .p-days { margin-top: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(249,115,22,0.16); color: #fdba74; font-weight: 700; font-size: 11.5px; }
+
+    .input {
+      width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14.5px; outline: none; margin-bottom: 12px;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 13px 14px; border-radius: 14px; margin-bottom: 9px;
+    }
+    .row-left { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
+    .rank { font-size: 15px; font-weight: 800; color: var(--gold); min-width: 28px; text-align: center; padding-top: 2px; }
+    .info { min-width: 0; }
+    .name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .name span { color: var(--muted); font-weight: 500; font-size: 12px; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .note { font-size: 11.5px; color: #fca5a5; margin-top: 4px; }
+    .unlocked {
+      display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 6px;
+      background: rgba(74,222,128,0.14); border: 1px solid rgba(74,222,128,0.3);
+      color: var(--green); font-size: 11px; font-weight: 700;
+    }
+    .pill {
+      flex-shrink: 0; background: rgba(249,115,22,0.15); color: #fdba74;
+      border: 1px solid rgba(249,115,22,0.28); padding: 5px 11px; border-radius: 999px;
+      font-weight: 700; font-size: 12px; white-space: nowrap;
+    }
+    .empty {
+      text-align: center; color: var(--muted); font-size: 13.5px;
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: 14px; padding: 26px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img src="https://nikhilrsingh.github.io/reborn-renew-report/assets/logo.png" alt="Reborn Fitness">
+      <h1>🔥 Streak Challenge & Leaderboard</h1>
+      <p>Come daily, protect your streak & unlock Flat 25% OFF</p>
+      <div class="live-pill">📅 Official Season Started: 1 Jan 2027</div>
+    </div>
+
+    <div class="rules-box">
+      <p class="rules-title">🏆 How the Streak Offer Works</p>
+      <div class="rules-grid">
+        <div class="rule-item"><b>1. Continuous Streak:</b> Hit 26 gym days (1 month) to unlock <b>FLAT 25% OFF</b> on a 1-month renewal.</div>
+        <div class="rule-item"><b>2. Keep Growing:</b> Don't claim it yet? Your streak keeps running so you can unlock 3M, 6M, or 1Y rewards!</div>
+        <div class="rule-item"><b>3. Claim = Fresh Start:</b> Once you apply the 25% OFF offer, your streak resets to <b>0</b> from the next day.</div>
+        <div class="rule-item"><b>4. Missed Day Rule:</b> Sundays & gym holidays are safe. Missing any regular day resets your streak to <b>0</b>.</div>
+      </div>
+      <div class="milestones">
+        <span class="m-chip">1M = 26 Days → 25% OFF</span>
+        <span class="m-chip">3M = 78 Days → 25% OFF</span>
+        <span class="m-chip">6M = 156 Days → 25% OFF</span>
+        <span class="m-chip">1Y = 312 Days → 25% OFF</span>
+      </div>
+    </div>
+
+    <div class="podium" id="podium" style="display:none;"></div>
+
+    <input class="input" type="text" id="q" placeholder="🔍 Search your App ID or Name..." oninput="render()">
+    <div id="list"><div class="empty">Loading leaderboard...</div></div>
+  </div>
+
+  <script>
+    const API = 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
+    let rankers = [];
+
+    fetch(`${API}?action=getLeaderboard`)
+      .then(r => r.json())
+      .then(d => {
+        rankers = d.rankers || [];
+        renderPodium();
+        render();
+      })
+      .catch(() => {
+        document.getElementById('list').innerHTML = '<div class="empty">Could not load leaderboard. Please refresh.</div>';
+      });
+
+    function renderPodium() {
+      const top = rankers.slice(0, 3);
+      if (!top.length) { document.getElementById('podium').style.display = 'none'; return; }
+      document.getElementById('podium').style.display = 'grid';
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('podium').innerHTML = top.map((r, i) => `
+        <div class="pod r${i + 1}">
+          <div class="medal">${medals[i]}</div>
+          <div class="p-name">${r.name}</div>
+          <div class="p-meta">#${r.appId} • Best ${r.bestStreak}d</div>
+          <div class="p-days">🔥 ${r.currentStreak}d</div>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const show = rankers.map((r, i) => ({ ...r, rank: i + 1 }))
+        .filter(r => !q || r.appId.toLowerCase().includes(q) || r.name.toLowerCase().includes(q))
+        .slice(0, 60);
+
+      if (!rankers.length) {
+        document.getElementById('list').innerHTML =
+          '<div class="empty">🚀 Season starts <b>1 Jan 2027</b>.<br>Scan your face at the gym gate to appear on the leaderboard!</div>';
+        return;
+      }
+
+      document.getElementById('list').innerHTML = show.map(r => `
+        <div class="row">
+          <div class="row-left">
+            <div class="rank">#${r.rank}</div>
+            <div class="info">
+              <div class="name">${r.name} <span>#${r.appId}</span></div>
+              <div class="meta">Total: ${r.totalDays}d &nbsp;•&nbsp; Best: ${r.bestStreak}d</div>
+              ${r.unlocked ? `<div class="unlocked">🎉 Unlocked: ${r.unlocked}</div>` : ''}
+              ${r.note ? `<div class="note">${r.note}</div>` : ''}
+            </div>
+          </div>
+          <div class="pill">🔥 ${r.currentStreak} Day${r.currentStreak === 1 ? '' : 's'}</div>
+        </div>`).join('') || '<div class="empty">No matching member found.</div>';
+    }
+  </script>
+</body>
+</html>

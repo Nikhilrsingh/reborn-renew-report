@@ -419,3 +419,93 @@ unifiedForm.addEventListener('submit', function (e) {
 });
 
 loadActiveOffers();
+
+
+const STREAK_RULES = {
+  '1 month': 26,
+  '3 months': 78,
+  '6 months': 156,
+  '1 year': 312
+};
+
+let memberStreakData = { currentStreak: 0, unlockedPlans: {} };
+
+async function checkMemberStreakForPortal(appId) {
+  const hint = document.getElementById('streakHint');
+  if (!hint) return;
+  if (!appId) {
+    hint.textContent = '';
+    memberStreakData = { currentStreak: 0, unlockedPlans: {} };
+    updateStreakOfferLock();
+    return;
+  }
+  hint.textContent = 'Checking streak...';
+  try {
+    const apiBase = (typeof API_URL !== 'undefined') ? API_URL
+      : 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
+    const res = await fetch(`${apiBase}?action=getMemberStreak&appId=${encodeURIComponent(appId)}`);
+    const data = await res.json();
+    if (data.status === 'success') {
+      memberStreakData = data;
+      updateStreakOfferLock();
+    }
+  } catch (e) {
+    hint.textContent = '';
+  }
+}
+
+function updateStreakOfferLock() {
+  const offerSel = document.getElementById('offerSelect');
+  const durSel = document.getElementById('duration') || document.getElementById('durationSelect');
+  const hint = document.getElementById('streakHint');
+  if (!offerSel || !durSel || !hint) return;
+
+  const selectedDur = String(durSel.value || '').trim().toLowerCase();
+  const reqDays = STREAK_RULES[selectedDur] || 26;
+  const cur = memberStreakData.currentStreak || 0;
+  const isUnlocked = cur >= reqDays;
+
+  Array.from(offerSel.options).forEach(opt => {
+    if (opt.text.toLowerCase().includes('streak')) {
+      opt.disabled = !isUnlocked;
+      if (!isUnlocked && offerSel.value === opt.value) {
+        offerSel.value = '';
+      }
+      opt.textContent = isUnlocked
+        ? 'Streak Reward (Same Package) — UNLOCKED ✅'
+        : `Streak Reward (${durSel.value || 'Plan'}) — Locked (${reqDays - cur}d left)`;
+    }
+  });
+
+  if (isUnlocked) {
+    hint.style.color = '#4ade80';
+    hint.textContent = `🔥 Streak: ${cur} din • ${durSel.value} ke liye 25% OFF UNLOCKED!`;
+  } else {
+    hint.style.color = '#fbbf24';
+    hint.textContent = `🔥 Streak: ${cur} din • ${durSel.value || 'is plan'} unlock hone mein ${reqDays - cur} din baki hain.`;
+  }
+}
+
+// ---------- AUTO-CONNECT STREAK CHECK (NO NEED TO EDIT ABOVE CODE) ----------
+document.addEventListener('DOMContentLoaded', () => {
+  const appIdInput = document.getElementById('appId') || document.getElementById('searchAppId') || document.querySelector('input[placeholder*="App ID" i]');
+  const durSel = document.getElementById('duration') || document.getElementById('durationSelect');
+  const offerSel = document.getElementById('offerSelect');
+
+  // 1. Jab App ID type karke bahar click kare ya enter dabaye -> streak check hoga
+  if (appIdInput) {
+    appIdInput.addEventListener('change', () => checkMemberStreakForPortal(appIdInput.value.trim()));
+    appIdInput.addEventListener('blur', () => checkMemberStreakForPortal(appIdInput.value.trim()));
+  }
+
+  // 2. Jab Duration change kare (1 month / 3 months / 6 months / 1 year) -> lock/unlock update hoga
+  if (durSel) {
+    durSel.addEventListener('change', () => updateStreakOfferLock());
+  }
+
+  // 3. Jab Offer dropdown khole -> latest lock/unlock status dikhega
+  if (offerSel) {
+    offerSel.addEventListener('focus', () => updateStreakOfferLock());
+  }
+});
+

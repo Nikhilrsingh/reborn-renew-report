@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Finance — Reborn Fitness Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b; --surface: #111115; --surface-2: #18181f; --border: #27272f;
+      --red: #dc2626; --red-dark: #991b1b; --text: #fafafa; --muted: #a1a1aa;
+      --green: #4ade80; --amber: #fbbf24; --sky: #38bdf8; --rose: #fb7185;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); padding: 18px;
+      background: radial-gradient(circle at top left, rgba(220,38,38,0.14), transparent 40%), var(--bg);
+    }
+    .wrap { max-width: 1040px; margin: 12px auto; }
+    .login-card {
+      max-width: 420px; margin: 60px auto; background: linear-gradient(180deg,#16161d,#101014);
+      border: 1px solid var(--border); border-radius: 22px; padding: 32px 26px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .logo { width: 66px; height: 66px; border-radius: 16px; border: 2px solid rgba(220,38,38,0.5); margin-bottom: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; margin-bottom: 16px;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 46px; height: 46px; border-radius: 12px; border: 1px solid rgba(220,38,38,0.5); }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .input, select {
+      padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: #09090b; color: var(--text); font-size: 14px; outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--red); }
+    .btn {
+      padding: 11px 16px; border-radius: 11px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff; font-weight: 700; font-size: 14px;
+    }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-top: 16px; }
+    .kpi {
+      background: #09090b; border: 1px solid var(--border); border-top: 3px solid var(--border);
+      border-radius: 14px; padding: 15px;
+    }
+    .kpi.c-green { border-top-color: var(--green); }
+    .kpi.c-amber { border-top-color: var(--amber); }
+    .kpi.c-sky { border-top-color: var(--sky); }
+    .kpi.c-rose { border-top-color: var(--rose); }
+    .kpi small { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi div { font-size: 23px; font-weight: 800; margin-top: 6px; letter-spacing: -0.5px; }
+    .green { color: var(--green); } .amber { color: var(--amber); } .sky { color: var(--sky); } .rose { color: var(--rose); }
+
+    .split-wrap { margin-top: 16px; }
+    .split-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .split-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+    .bar-cash { background: var(--amber); height: 100%; }
+    .bar-online { background: var(--sky); height: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .tag { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--surface-2); color: #e4e4e7; }
+    .hide { display: none; }
+    .err { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="login-card" id="loginBox">
+    <img class="logo" src="https://nikhilrsingh.github.io/reborn-renew-report/assets/logo.png" alt="Reborn Fitness">
+    <h1 style="margin:0;font-size:22px;">Owner Finance 🔒</h1>
+    <p style="margin:6px 0 20px;color:var(--muted);font-size:13px;">Strictly private revenue & discount tracker.</p>
+    <div style="position:relative;">
+  <input class="input" type="password" id="passInput" placeholder="Admin Password" style="width:100%;padding-right:46px;" onkeydown="if(event.key==='Enter')loadReport()">
+  <button type="button" onclick="togglePass('passInput', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#a1a1aa;font-size:18px;cursor:pointer;">👁</button>
+</div>
+
+    <button class="btn" onclick="loadReport()" style="width:100%;margin-top:12px;">Unlock Dashboard</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="wrap hide" id="dashBox">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <img src="https://nikhilrsingh.github.io/reborn-renew-report/assets/logo.png" alt="Reborn">
+          <div>
+            <h1>Reborn Fitness — Finance Tracker</h1>
+            <small>Exact collection by Receipt / Entry Date</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+  <span class="tag" id="recBadge">0 Records</span>
+  <button onclick="logout()" style="background:#18181f;border:1px solid #27272f;color:#e4e4e7;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">Logout</button>
+</div>
+
+      </div>
+
+      <div class="filters">
+        <input class="input" type="date" id="fromDate">
+        <input class="input" type="date" id="toDate">
+        <select id="sourceSel">
+          <option value="all">All (Old + Current)</option>
+          <option value="current">Current Sheet Only</option>
+          <option value="old">Old App Data Only</option>
+        </select>
+        <button class="btn" onclick="loadReport()">Apply Filter</button>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="split-wrap">
+        <div class="split-labels">
+          <span id="cashPct">Cash: 0%</span>
+          <span id="onlinePct">Online / UPI: 0%</span>
+        </div>
+        <div class="split-bar">
+          <div class="bar-cash" id="barCash" style="width:0%"></div>
+          <div class="bar-online" id="barOnline" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <h3 style="margin:0 0 6px;font-size:16px;">Discount Given by Offer</h3>
+      <table>
+        <thead><tr><th>Offer / Type</th><th>Entries</th><th>Total Discount</th><th>Total Collected</th></tr></thead>
+        <tbody id="offerRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card table-wrap">
+      <h3 style="margin:0 0 6px;font-size:16px;">Recent Transactions (Last 100 in Range)</h3>
+      <table>
+        <thead><tr><th>Date</th><th>Source</th><th>Member</th><th>Offer</th><th>Discount</th><th>Paid</th><th>Mode</th></tr></thead>
+        <tbody id="txRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://script.google.com/macros/s/AKfycbxuWL-es4MslvOaiIINEODa4juqONrtQhiunUw0ar1NnTbjq8Fd4XSSBz-tN9t204w2/exec';
+    const OWNER_KEY = 'reborn_owner_pass';
+    let savedPass = localStorage.getItem(OWNER_KEY) || '';
+    const fmt = n => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+
+    function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+
+
+    // Password show/hide button auto-add (HTML touch karne ki zaroorat nahi)
+    function addEyeToggle() {
+      const inp = document.getElementById('passInput');
+      if (!inp || inp.dataset.eyeAdded) return;
+      inp.dataset.eyeAdded = '1';
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;width:100%;';
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(inp);
+      inp.style.paddingRight = '44px';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = '👁';
+      btn.title = 'Show/Hide Password';
+      btn.style.cssText = 'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#a1a1aa;font-size:18px;cursor:pointer;padding:0;';
+      btn.onclick = () => {
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.textContent = show ? '🙈' : '👁';
+      };
+      wrap.appendChild(btn);
+    }
+
+    function addLogoutBtn() {
+      const badge = document.getElementById('recBadge');
+      if (!badge || document.getElementById('logoutOwnerBtn')) return;
+      const btn = document.createElement('button');
+      btn.id = 'logoutOwnerBtn';
+      btn.type = 'button';
+      btn.textContent = 'Logout';
+      btn.style.cssText = 'margin-left:8px;background:#18181f;border:1px solid #27272f;color:#e4e4e7;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;';
+      btn.onclick = () => {
+        localStorage.removeItem(OWNER_KEY);
+        savedPass = '';
+        location.reload();
+      };
+      badge.parentNode.insertBefore(btn, badge.nextSibling);
+    }
+
+    async function loadReport() {
+      const pass = savedPass || document.getElementById('passInput').value;
+      if (!pass) return;
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+      const src = document.getElementById('sourceSel').value;
+      document.getElementById('err').textContent = 'Loading...';
+
+      const res = await fetch(`${API}?action=getOwnerReport&pass=${encodeURIComponent(pass)}&from=${from}&to=${to}&source=${src}`);
+      const data = await res.json();
+      if (data.status !== 'success') {
+        localStorage.removeItem(OWNER_KEY);
+        savedPass = '';
+        document.getElementById('err').textContent = data.error || 'Access denied';
+        return;
+      }
+      savedPass = pass;
+      localStorage.setItem(OWNER_KEY, pass);
+      document.getElementById('loginBox').classList.add('hide');
+      document.getElementById('dashBox').classList.remove('hide');
+function logout() {
+  localStorage.removeItem(OWNER_KEY);
+  savedPass = '';
+  location.reload();
+}
+
+
+      const s = data.summary;
+      document.getElementById('recBadge').textContent = `${s.recordCount} Records`;
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi c-green"><small>Total Collection</small><div class="green">${fmt(s.totalCollection)}</div></div>
+        <div class="kpi c-amber"><small>Cash in Hand</small><div class="amber">${fmt(s.cash)}</div></div>
+        <div class="kpi c-sky"><small>Online / UPI</small><div class="sky">${fmt(s.online)}</div></div>
+        <div class="kpi c-rose"><small>Discount Given</small><div class="rose">${fmt(s.totalDiscount)}</div></div>
+        <div class="kpi c-amber"><small>Pending (${s.pendingCount})</small><div class="amber">${fmt(s.pendingBalance)}</div></div>
+      `;
+
+      const modeSum = (s.cash + s.online) || 1;
+      const cPct = Math.round((s.cash / modeSum) * 100);
+      const oPct = 100 - cPct;
+      document.getElementById('cashPct').textContent = `Cash: ${cPct}% (${fmt(s.cash)})`;
+      document.getElementById('onlinePct').textContent = `Online / UPI: ${oPct}% (${fmt(s.online)})`;
+      document.getElementById('barCash').style.width = cPct + '%';
+      document.getElementById('barOnline').style.width = oPct + '%';
+
+      const offers = Object.entries(s.byOffer || {});
+      document.getElementById('offerRows').innerHTML = offers.map(([k, v]) =>
+        `<tr><td><b>${k}</b></td><td>${v.count}</td><td class="rose"><b>${fmt(v.discount)}</b></td><td class="green"><b>${fmt(v.paid)}</b></td></tr>`
+      ).join('') || '<tr><td colspan="4" style="color:var(--muted);">No current-sheet discounts in this range.</td></tr>';
+
+      document.getElementById('txRows').innerHTML = (s.recent || []).map(r =>
+        `<tr><td>${r.date}</td><td><span class="tag">${r.source}</span></td><td>${r.name}</td><td>${r.offer}</td><td class="rose">${fmt(r.discount)}</td><td class="green"><b>${fmt(r.paid)}</b></td><td>${r.mode}</td></tr>`
+      ).join('');
+    }
+
+    function logout() {
+  localStorage.removeItem('reborn_owner_pass');
+  savedPass = '';
+  document.getElementById('dashBox').classList.add('hide');
+  document.getElementById('loginBox').classList.remove('hide');
+  document.getElementById('passInput').value = '';
+  document.getElementById('err').textContent = '';
+}
+
+  </script>
+
+  
+</body>
+</html>
