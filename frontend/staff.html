@@ -154,9 +154,13 @@
         <button class="pill active" onclick="setFilter('all', this)">All Members</button>
         <button class="pill" onclick="setFilter('active', this)">Active</button>
         <button class="pill" onclick="setFilter('inactive', this)">InActive</button>
+        <button class="pill" onclick="setFilter('inactive_scan', this)">⚠️ Inactive Scan</button>
         <button class="pill" onclick="setFilter('balance', this)">Pending Balance</button>
       </div>
     </div>
+<div style="margin:12px 0;padding:10px 14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);border-radius:10px;font-size:12.5px;color:#fcd34d;line-height:1.5;">
+  <b>📌 Important Streak Note:</b> Agar kisi member ki streak miss/reset hoti hai toh <b>Attendance</b> tab (face-scan) hamara official proof hai. Plan expire hone par agar streak mein 1 bhi din baki ho, toh renewal ki <b>full payment</b> hi lagegi — streak 0 nahi hogi, chalte rahegi aur complete hone par next renewal par 25% OFF mil jayega.
+</div>
 
     <div id="results"></div>
   </div>
@@ -196,6 +200,15 @@
       }
       localStorage.setItem(STAFF_KEY, pass);
       allMembers = data.members || [];
+         window.streakMap = {};
+   try {
+     const sRes = await fetch(`${API}?action=getLeaderboard`);
+     const sData = await sRes.json();
+     (sData.rankers || []).forEach(r => {
+       window.streakMap[String(r.appId)] = r;
+     });
+   } catch (e) {}
+
       document.getElementById('stActive').textContent = allMembers.filter(m => m.status.toLowerCase() === 'active').length;
       document.getElementById('stInactive').textContent = allMembers.filter(m => m.status.toLowerCase() !== 'active').length;
       document.getElementById('stBal').textContent = allMembers.filter(m => m.balance > 0).length;
@@ -221,6 +234,7 @@
       if (filterMode === 'active' && !isAct) return false;
       if (filterMode === 'inactive' && isAct) return false;
       if (filterMode === 'balance' && !(m.balance > 0)) return false;
+      if (filterMode === 'inactive_scan' && (isAct || !(window.streakMap || {})[String(m.appId)])) return false;
       return !q || m.appId.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.phone.toLowerCase().includes(q);
     }).slice(0, 60);
 
@@ -234,17 +248,27 @@
               <span class="m-id">#${m.appId}</span>
               <span>${m.name || 'Unnamed'}</span>
             </div>
+                       <div class="m-meta" style="margin-top:4px;color:#fbbf24;">
+             ${(() => {
+               const st = (window.streakMap || {})[String(m.appId)];
+               if (!st) return '<span>🔥 Streak: 0d</span>';
+               return `<span>🔥 Streak: <b>${st.currentStreak}d</b>${st.unlocked ? ` • <b style="color:#4ade80;">${st.unlocked}</b>` : ''}${st.note ? ` • <span style="color:#f87171;">${st.note}</span>` : ''}</span>`;
+             })()}
+           </div>
+
             <div class="m-meta">
               <span>📅 Exp: <b>${m.endDate || '-'}</b></span>
               <span>🚪 Face: ${m.faceAccess || '-'}</span>
               <span>📱 ${m.phone || '-'}</span>
             </div>
           </div>
-          <div class="badges">
-            ${m.balance > 0 ? `<span class="badge b-bal">₹${m.balance.toLocaleString('en-IN')} Due</span>` : ''}
-            ${phoneClean ? `<a class="call-btn" href="tel:${phoneClean}">Call</a>` : ''}
-            <span class="badge ${isAct ? 'b-active' : 'b-inactive'}">${m.status || 'N/A'}</span>
-          </div>
+                   <div class="badges">
+           ${m.balance > 0 ? `<span class="badge b-bal">₹${m.balance.toLocaleString('en-IN')} Due</span>` : ''}
+           ${(!isAct && (window.streakMap || {})[String(m.appId)]) ? `<span class="badge b-inactive">⚠️ Inactive Scan!</span>` : ''}
+           ${phoneClean ? `<a class="call-btn" href="tel:${phoneClean}">Call</a>` : ''}
+           <span class="badge ${isAct ? 'b-active' : 'b-inactive'}">${m.status || 'N/A'}</span>
+         </div>
+
         </div>`;
     }).join('') || '<p class="sub" style="text-align:center;">No matching member found.</p>';
   }

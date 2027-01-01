@@ -344,6 +344,10 @@ function buildSingleEntryMessage(item) {
     text += `✂️ *Extra Discount:* -₹${item.manualDiscount}\n`;
   }
   text += `💳 *Final Paid:* *₹${item.finalAmount}* (${item.paymentMode})\n`;
+    if (item.balanceDue > 0) {
+    text += `⏳ *Balance Due:* *₹${item.balanceDue}*\n`;
+  }
+
   if (item.paymentMode === 'Cash + Online') {
     text += `   ├ 💵 Cash: ₹${item.cashAmount}\n`;
     text += `   └ 📱 Online: ₹${item.onlineAmount}\n`;
@@ -375,6 +379,9 @@ unifiedForm.addEventListener('submit', function (e) {
   const offerDisc = parseFloat(offerDiscountInput.value) || 0;
   const manualDisc = parseFloat(discountInput.value) || 0;
 
+    const balanceDue = Math.max(0, (parseFloat(packageFeesInput.value) || 0) - offerDisc - manualDisc - finalAmount);
+
+
   const singleEntry = {
     entryType: entryType,
     appId: appIdInput.value.trim(),
@@ -391,6 +398,8 @@ unifiedForm.addEventListener('submit', function (e) {
     manualDiscount: manualDisc,
     discount: offerDisc + manualDisc,
     finalAmount: finalAmount,
+        balanceDue: balanceDue,
+
     paymentMode: mode,
     cashAmount: cash,
     onlineAmount: online,
@@ -508,4 +517,35 @@ document.addEventListener('DOMContentLoaded', () => {
     offerSel.addEventListener('focus', () => updateStreakOfferLock());
   }
 });
+
+
+
+// ---------- AUTO BALANCE DUE CALCULATOR ----------
+function updateLiveBalance() {
+  const pkg = Number(document.getElementById('packageFees')?.value || 0);
+  const offDisc = Number(document.getElementById('offerDiscount')?.value || 0);
+  const extDisc = Number(document.getElementById('discount')?.value || 0);
+  const paid = Number(document.getElementById('finalAmount')?.value || 0);
+
+  const payable = Math.max(0, pkg - offDisc - extDisc);
+  const balance = Math.max(0, payable - paid);
+
+  const el = document.getElementById('sumBalance');
+  if (el) {
+    el.textContent = balance > 0 ? `₹${balance.toLocaleString('en-IN')}` : '₹0 (Full Paid)';
+    el.style.color = balance > 0 ? '#f87171' : '#4ade80';
+  }
+  return balance;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['packageFees', 'offerDiscount', 'discount', 'finalAmount', 'offerSelect'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', updateLiveBalance);
+      el.addEventListener('change', updateLiveBalance);
+    }
+  });
+});
+
 
